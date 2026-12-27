@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CSV CleanBench — 오프라인 CSV 중복 제거·앞자리 0 보존 정리기</title>
+<meta name="description" content="서버 전송 없는 100% 브라우저 로컬 CSV 정리 도구. 중복 행 제거, 앞뒤 공백 정리, 빈 행 제거, Excel 한글 깨짐 방지(UTF-8 BOM) 저장.">
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#161a1d;--muted:#64707d;--line:#dfe3e8;--accent:#0f172a;--ok:#0f766e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  .wrap{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  h1{font-size:22px;margin:0}
+  .sub{font-size:13px;color:var(--muted);margin:4px 0 0}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+  label.opt{display:flex;align-items:center;gap:8px;font-size:13px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fafbfc;cursor:pointer}
+  textarea{width:100%;min-height:140px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical}
+  .stats{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:10px 0}
+  .badge{background:#eef2f6;border-radius:999px;padding:4px 10px;font-weight:600}
+  .badge.ok{background:#e6f6f4;color:var(--ok)}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+  th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  th{background:#f1f4f8;font-weight:600}
+  .scroll{overflow:auto;max-height:260px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .foot{font-size:12px;color:var(--muted);margin-top:16px;text-align:center}
+  .foot a{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="t-title">CSV CleanBench</h1>
+      <p class="sub" id="t-sub">서버 전송 없음 · 브라우저에서만 처리되는 CSV 중복 제거 & Excel 호환 정리기</p>
+    </div>
+    <button class="btn" id="langBtn">English</button>
+  </header>
+
+  <section class="card">
+    <div class="row" style="margin-top:0">
+      <input type="file" id="fileInput" accept=".csv,.tsv,.txt">
+      <button class="btn" id="sampleBtn">샘플 불러오기</button>
+      <button class="btn" id="clearBtn">초기화</button>
+    </div>
+    <p class="sub" id="t-hint" style="margin:8px 0 6px">파일을 고르거나 아래에 CSV / TSV 텍스트를 바로 붙여 넣으세요.</p>
+    <textarea id="rawInput" placeholder="sku,name,phone,qty&#10;00123, Kim ,010-1234-5678,3&#10;00123,Kim,010-1234-5678,3"></textarea>
+
+    <div class="grid">
+      <label class="opt"><input type="checkbox" id="optTrim" checked><span id="l-trim">모든 셀 앞뒤 공백 제거</span></label>
+      <label class="opt"><input type="checkbox" id="optEmpty" checked><span id="l-empty">완전 빈 행 제거</span></label>
+      <label class="opt"><input type="checkbox" id="optDedup" checked><span id="l-dedup">중복 행 제거 (첫 행 유지)</span></label>
+      <label class="opt"><input type="checkbox" id="optZero" checked><span id="l-zero">앞자리 0 보존 (Excel용 ='0012')</span></label>
+    </div>
+
+    <div class="row">
+      <button class="btn primary" id="runBtn">정리 실행</button>
+      <button class="btn" id="dlCsvBtn" disabled>정리본 CSV 다운로드 (UTF-8 BOM)</button>
+      <button class="btn" id="dlDupBtn" disabled>제거된 중복행 CSV 받기</button>
+    </div>
+  </section>
+
+  <section class="card" id="resultCard" hidden>
+    <div class="stats" id="statsBar"></div>
+    <div class="sub" id="previewLabel">미리보기 (최대 30행)</div>
+    <div class="scroll"><table id="previewTable"></table></div>
+  </section>
+
+  <p class="foot">
+    100% client-side · No upload · <a href="../../">Woo Tools Hub</a> ·
+    대량 맞춤 데이터 검수/자동화가 필요하면 <a href="https://woobothyun.gumroad.com/l/csv-desk-kit" target="_blank" rel="noopener">CSV Desk Kit ($5)</a>
+  </p>
+</div>
+<script>
+const I18N = {
+  ko: {
+    langBtn: "English",
+    sub: "서버 전송 없음 · 브라우저에서만 처리되는 CSV 중복 제거 & Excel 호환 정리기",
+    hint: "파일을 고르거나 아래에 CSV / TSV 텍스트를 바로 붙여 넣으세요.",
+    sample: "샘플 불러오기", clear: "초기화", run: "정리 실행",
+    trim: "모든 셀 앞뒤 공백 제거", empty: "완전 빈 행 제거",
+    dedup: "중복 행 제거 (첫 행 유지)", zero: "앞자리 0 보존 (Excel용 =\"0012\")",
+    dlCsv: "정리본 CSV 다운로드 (UTF-8 BOM)", dlDup: "제거된 중복행 CSV 받기",
+    preview: "미리보기 (최대 30행)",
+    sTotal: "원본 데이터행", sClean: "정리 결과", sEmpty: "빈 행 제거", sDup: "중복 제거"
+  },
+  en: {
+    langBtn: "한국어",
+    sub: "No server upload · Local-only CSV deduplicator & Excel-safe cleaner",
+    hint: "Choose a file or paste CSV / TSV text below.",
+    sample: "Load Sample", clear: "Clear", run: "Clean Now",
+    trim: "Trim whitespace in every cell", empty: "Drop completely blank rows",
+    dedup: "Remove duplicate rows (keep first)", zero: "Preserve leading zeros (Excel =\"0012\")",
+    dlCsv: "Download Cleaned CSV (UTF-8 BOM)", dlDup: "Download Removed Duplicates",
+    preview: "Preview (first 30 rows)",
+    sTotal: "Input rows", sClean: "Clean rows", sEmpty: "Blank removed", sDup: "Duplicates removed"
+  }
+};
+let lang = "ko", cleanedRows = [], dupRows = [];
+
+function applyLang() {
+  const t = I18N[lang];
+  langBtn.textContent = t.langBtn;
+  document.getElementById("t-sub").textContent = t.sub;
+  document.getElementById("t-hint").textContent = t.hint;
+  sampleBtn.textContent = t.sample; clearBtn.textContent = t.clear; runBtn.textContent = t.run;
+  document.getElementById("l-trim").textContent = t.trim;
+  document.getElementById("l-empty").textContent = t.empty;
+  document.getElementById("l-dedup").textContent = t.dedup;
+  document.getElementById("l-zero").textContent = t.zero;
+  dlCsvBtn.textContent = t.dlCsv; dlDupBtn.textContent = t.dlDup;
+  document.getElementById("previewLabel").textContent = t.preview;
+}
+
+function detectDelim(text) {
+  const first = (text.split(/\r?\n/)[0] || "");
+  return (first.split("\t").length > first.split(",").length) ? "\t" : ",";
+}
+
+function parseDSV(text, delim) {
+  const rows = []; let row = [], cell = "", inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i], next = text[i + 1];
+    if (inQ) {
+      if (ch === '"' && next === '"') { cell += '"'; i++; }
+      else if (ch === '"') inQ = false;
+      else cell += ch;
+    } else {
+      if (ch === '"') inQ = true;
+      else if (ch === delim) { row.push(cell); cell = ""; }
+      else if (ch === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+      else if (ch === "\r") { /* skip */ }
+      else cell += ch;
+    }
+  }
+  if (cell.length > 0 || row.length > 0) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+function toCSV(rows, protectZero) {
+  return rows.map(r => r.map(v => {
+    let s = String(v ?? "");
+    if (protectZero && /^0\d+$/.test(s)) return '="' + s + '"';
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }).join(",")).join("\r\n");
+}
+
+function downloadFile(name, content) {
+  const blob = new Blob(["\uFEFF" + content], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+function runClean() {
+  const raw = rawInput.value;
+  if (!raw.trim()) return;
+  const rows = parseDSV(raw, detectDelim(raw));
+  const doTrim = optTrim.checked, doEmpty = optEmpty.checked, doDedup = optDedup.checked;
+  const norm = rows.map(r => doTrim ? r.map(c => c.trim()) : r);
+  const header = norm[0] || [];
+  const data = norm.slice(1);
+  let emptyDropped = 0, dupDropped = 0;
+  const seen = new Set();
+  cleanedRows = [header]; dupRows = [header];
+
+  for (const r of data) {
+    if (doEmpty && r.every(c => c === "")) { emptyDropped++; continue; }
+    const key = JSON.stringify(r);
+    if (doDedup && seen.has(key)) { dupDropped++; dupRows.push(r); continue; }
+    seen.add(key);
+    cleanedRows.push(r);
+  }
+
+  const t = I18N[lang];
+  statsBar.innerHTML =
+    `<span class="badge">${t.sTotal}: ${data.length}</span>` +
+    `<span class="badge ok">${t.sClean}: ${cleanedRows.length - 1}</span>` +
+    `<span class="badge">${t.sEmpty}: ${emptyDropped}</span>` +
+    `<span class="badge">${t.sDup}: ${dupDropped}</span>`;
+
+  previewTable.innerHTML = cleanedRows.slice(0, 31).map((r, idx) =>
+    "<tr>" + r.map(c => {
+      const esc = c.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      return idx === 0 ? `<th>${esc}</th>` : `<td>${esc}</td>`;
+    }).join("") + "</tr>"
+  ).join("");
+
+  resultCard.hidden = false;
+  dlCsvBtn.disabled = false;
+  dlDupBtn.disabled = dupRows.length <= 1;
+}
+
+langBtn.onclick = () => { lang = lang === "ko" ? "en" : "ko"; applyLang(); if (!resultCard.hidden) runClean(); };
+fileInput.onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const fr = new FileReader();
+  fr.onload = () => { rawInput.value = String(fr.result || ""); };
+  fr.readAsText(f, "utf-8");
+};
+sampleBtn.onclick = () => {
+  rawInput.value = [
+    "sku,product,phone,qty",
+    "00104, 무선 마우스 ,010-1234-5678,5",
+    "00104,무선 마우스,010-1234-5678,5",
+    ",,,",
+    "00208, USB-C 허브 ,010-9876-5432,2",
+    "00208,USB-C 허브,010-9876-5432,2",
+    "00315,노트북 거치대,010-5555-1111,1"
+  ].join("\n");
+};
+clearBtn.onclick = () => { rawInput.value = ""; fileInput.value = ""; resultCard.hidden = true; dlCsvBtn.disabled = true; dlDupBtn.disabled = true; };
+runBtn.onclick = runClean;
+dlCsvBtn.onclick = () => downloadFile("cleaned.csv", toCSV(cleanedRows, optZero.checked));
+dlDupBtn.onclick = () => downloadFile("removed_duplicates.csv", toCSV(dupRows, optZero.checked));
+applyLang();
+</script>
+</body>
+</html>
