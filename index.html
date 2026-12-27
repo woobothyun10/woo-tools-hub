@@ -72,6 +72,16 @@
           <a class="btn sec" href="https://woobothyun.gumroad.com/l/csv-desk-kit" target="_blank" rel="noopener" id="p3">CSV Desk Kit ($5)</a>
         </div>
       </article>
+
+      <article class="card">
+        <span class="meta" id="m4">프리랜서 · 수수료</span>
+        <h2>PaySplit</h2>
+        <p id="d4">3.3% 원천징수, 부가세 10%, Gumroad·Stripe·PayPal 수수료를 빼고 실수령액과 목표 청구액을 즉시 역산합니다.</p>
+        <div class="btns">
+          <a class="btn" href="./tools/paysplit/" id="o4">바로 쓰기 (무료)</a>
+          <a class="btn sec" href="https://woobothyun.gumroad.com/l/invoicefold" target="_blank" rel="noopener" id="p4">InvoiceFold ZIP ($3)</a>
+        </div>
+      </article>
     </section>
 
     <div class="note" id="t-note">
@@ -101,6 +111,10 @@
         d3: "중복 행 제거, 빈 행 정리, 앞자리 0 보존(Excel용), UTF-8 BOM 저장을 서버 업로드 없이 브라우저에서 즉시 처리합니다.",
         o3: "바로 쓰기 (무료)",
         p3: "CSV Desk Kit ($5)",
+        m4: "프리랜서 · 수수료",
+        d4: "3.3% 원천징수, 부가세 10%, Gumroad·Stripe·PayPal 수수료를 빼고 실수령액과 목표 청구액을 즉시 역산합니다.",
+        o4: "바로 쓰기 (무료)",
+        p4: "InvoiceFold ZIP ($3)",
         note: "<strong>모든 도구는 브라우저에서만 동작합니다.</strong> 입력한 금액·거래처 정보는 서버로 전송되지 않으며, 인터넷이 꺼져 있어도 저장해 둔 HTML 파일로 그대로 쓸 수 있습니다. 더 많은 오프라인 도구·템플릿은 아래 스토어에서 볼 수 있습니다."
       },
       en: {
@@ -118,6 +132,10 @@
         d3: "Remove duplicate rows, drop blank rows, keep leading zeros for Excel, and export UTF-8 BOM CSV 100% locally.",
         o3: "Open Tool (Free)",
         p3: "CSV Desk Kit ($5)",
+        m4: "Freelancers · Fees",
+        d4: "Calculate take-home pay or reverse-calculate invoice amounts after KR 3.3%, VAT +10%, or Gumroad / Stripe / PayPal fees.",
+        o4: "Open Tool (Free)",
+        p4: "InvoiceFold ZIP ($3)",
         note: "<strong>Everything runs 100% locally in your browser.</strong> Nothing you type is sent to any server. Browse all offline tools and printable kits at the Woo Tools store below."
       }
     };
@@ -140,6 +158,10 @@
       document.getElementById('d3').textContent = x.d3;
       document.getElementById('o3').textContent = x.o3;
       document.getElementById('p3').textContent = x.p3;
+      document.getElementById('m4').textContent = x.m4;
+      document.getElementById('d4').textContent = x.d4;
+      document.getElementById('o4').textContent = x.o4;
+      document.getElementById('p4').textContent = x.p4;
       document.getElementById('t-note').innerHTML = x.note;
     }
   </script>
