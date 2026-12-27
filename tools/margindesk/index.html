@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MarginDesk Lite — Quick Seller Margin &amp; Break-even ROAS Calculator</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #1b1f24;
+      --muted: #5b6472;
+      --line: #e2e6ec;
+      --accent: #1d4ed8;
+      --accent-soft: #eff4ff;
+      --good: #15803d;
+      --bad: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 16px 48px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      line-height: 1.45;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+    .sub { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .lang-btn {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 520px) { .kpis { grid-template-columns: 1fr; } }
+    .kpi {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      background: #fafbfc;
+    }
+    .kpi .k { font-size: 12px; color: var(--muted); }
+    .kpi .v { margin-top: 4px; font-size: 20px; font-weight: 700; }
+    .pos { color: var(--good); }
+    .neg { color: var(--bad); }
+    .detail {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .detail b { color: var(--text); }
+    .upsell {
+      background: var(--accent-soft);
+      border: 1px solid #c7d9ff;
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .upsell strong { display: block; font-size: 14px; margin-bottom: 2px; }
+    .upsell span { font-size: 13px; color: var(--muted); }
+    .cta {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1 id="t-title">MarginDesk Lite</h1>
+        <p class="sub" id="t-sub">Quick offline unit margin &amp; break-even ROAS check. No account, no uploads.</p>
+      </div>
+      <button class="lang-btn" id="langBtn" type="button">한국어</button>
+    </header>
+
+    <div class="card">
+      <div class="grid">
+        <div>
+          <label for="price" id="l-price">Selling Price</label>
+          <input id="price" type="number" min="0" step="0.01" value="30" />
+        </div>
+        <div>
+          <label for="cogs" id="l-cogs">Product Cost (COGS)</label>
+          <input id="cogs" type="number" min="0" step="0.01" value="12" />
+        </div>
+        <div>
+          <label for="ship" id="l-ship">Shipping &amp; Packaging</label>
+          <input id="ship" type="number" min="0" step="0.01" value="3.5" />
+        </div>
+        <div>
+          <label for="feePct" id="l-fee">Platform Fee (%)</label>
+          <input id="feePct" type="number" min="0" max="99" step="0.1" value="5.5" />
+        </div>
+        <div>
+          <label for="ad" id="l-ad">Ad Spend per Order</label>
+          <input id="ad" type="number" min="0" step="0.01" value="3" />
+        </div>
+        <div>
+          <label for="retPct" id="l-ret">Return Reserve (%)</label>
+          <input id="retPct" type="number" min="0" max="99" step="0.1" value="2" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="kpis">
+        <div class="kpi">
+          <div class="k" id="k-net">Net Profit / Unit</div>
+          <div class="v" id="v-net">$9.25</div>
+        </div>
+        <div class="kpi">
+          <div class="k" id="k-margin">Net Margin</div>
+          <div class="v" id="v-margin">30.8%</div>
+        </div>
+        <div class="kpi">
+          <div class="k" id="k-roas">Break-even ROAS</div>
+          <div class="v" id="v-roas">244.9%</div>
+        </div>
+      </div>
+      <div class="detail">
+        <div><span id="d-fee">Platform fee</span>: <b id="v-fee">$1.65</b></div>
+        <div><span id="d-ret">Return reserve</span>: <b id="v-ret">$0.60</b></div>
+        <div><span id="d-pread">Profit before ads</span>: <b id="v-pread">$12.25</b></div>
+      </div>
+    </div>
+
+    <div class="upsell">
+      <div>
+        <strong id="u-title">Need SKU comparison, presets &amp; CSV export?</strong>
+        <span id="u-desc">Full MarginDesk ($3) adds marketplace presets, target margin pricing, multi-SKU table, CSV export &amp; print/PDF.</span>
+      </div>
+      <a class="cta" id="u-cta" href="https://woobothyun.gumroad.com/l/margindesk" target="_blank" rel="noopener">Get MarginDesk ($3)</a>
+    </div>
+
+    <p class="note" id="t-note">Runs 100% locally in your browser. Verify actual marketplace fees and taxes with your sales channel.</p>
+  </div>
+
+  <script>
+    const I18N = {
+      en: {
+        btn: "한국어",
+        title: "MarginDesk Lite",
+        sub: "Quick offline unit margin & break-even ROAS check. No account, no uploads.",
+        price: "Selling Price",
+        cogs: "Product Cost (COGS)",
+        ship: "Shipping & Packaging",
+        fee: "Platform Fee (%)",
+        ad: "Ad Spend per Order",
+        ret: "Return Reserve (%)",
+        kNet: "Net Profit / Unit",
+        kMargin: "Net Margin",
+        kRoas: "Break-even ROAS",
+        dFee: "Platform fee",
+        dRet: "Return reserve",
+        dPread: "Profit before ads",
+        uTitle: "Need SKU comparison, presets & CSV export?",
+        uDesc: "Full MarginDesk ($3) adds marketplace presets, target margin pricing, multi-SKU table, CSV export & print/PDF.",
+        uCta: "Get MarginDesk ($3)",
+        note: "Runs 100% locally in your browser. Verify actual marketplace fees and taxes with your sales channel.",
+        fmt: (n) => (n < 0 ? "-$" : "$") + Math.abs(n).toFixed(2)
+      },
+      ko: {
+        btn: "English",
+        title: "MarginDesk Lite",
+        sub: "단건 마진·손익분기 ROAS 빠른 오프라인 계산기. 설치·회원가입·서버 전송 없음.",
+        price: "판매가",
+        cogs: "상품 원가",
+        ship: "배송·포장비",
+        fee: "판매 수수료 (%)",
+        ad: "건당 광고비",
+        ret: "반품 충당금 (%)",
+        kNet: "건당 순이익",
+        kMargin: "순이익률",
+        kRoas: "손익분기 ROAS",
+        dFee: "판매 수수료",
+        dRet: "반품 충당금",
+        dPread: "광고비 전 이익",
+        uTitle: "상품 비교표·마켓 프리셋·CSV 내보내기가 필요하신가요?",
+        uDesc: "MarginDesk 풀버전($3)에는 스마트스토어·쿠팡·Etsy 프리셋, 목표 마진 판매가 계산, SKU 비교표, CSV 내보내기, 인쇄/PDF가 포함됩니다.",
+        uCta: "MarginDesk 풀버전 ($3)",
+        note: "100% 로컬 브라우저에서 작동합니다. 실제 정산 수수료와 세금은 판매처 기준으로 확인해 주세요.",
+        fmt: (n) => Math.round(n).toLocaleString("ko-KR") + "원"
+      }
+    };
+
+    let lang = "en";
+    const $ = (id) => document.getElementById(id);
+
+    function applyLang() {
+      const t = I18N[lang];
+      $("langBtn").textContent = t.btn;
+      $("t-title").textContent = t.title;
+      $("t-sub").textContent = t.sub;
+      $("l-price").textContent = t.price;
+      $("l-cogs").textContent = t.cogs;
+      $("l-ship").textContent = t.ship;
+      $("l-fee").textContent = t.fee;
+      $("l-ad").textContent = t.ad;
+      $("l-ret").textContent = t.ret;
+      $("k-net").textContent = t.kNet;
+      $("k-margin").textContent = t.kMargin;
+      $("k-roas").textContent = t.kRoas;
+      $("d-fee").textContent = t.dFee;
+      $("d-ret").textContent = t.dRet;
+      $("d-pread").textContent = t.dPread;
+      $("u-title").textContent = t.uTitle;
+      $("u-desc").textContent = t.uDesc;
+      $("u-cta").textContent = t.uCta;
+      $("t-note").textContent = t.note;
+      calc();
+    }
+
+    function calc() {
+      const t = I18N[lang];
+      const price = Math.max(0, Number($("price").value) || 0);
+      const cogs = Math.max(0, Number($("cogs").value) || 0);
+      const ship = Math.max(0, Number($("ship").value) || 0);
+      const feePct = Math.max(0, Number($("feePct").value) || 0) / 100;
+      const ad = Math.max(0, Number($("ad").value) || 0);
+      const retPct = Math.max(0, Number($("retPct").value) || 0) / 100;
+
+      const fee = price * feePct;
+      const ret = price * retPct;
+      const preAd = price - cogs - ship - fee - ret;
+      const net = preAd - ad;
+      const margin = price > 0 ? (net / price) * 100 : 0;
+      const beRoas = preAd > 0 ? (price / preAd) * 100 : null;
+
+      $("v-fee").textContent = t.fmt(fee);
+      $("v-ret").textContent = t.fmt(ret);
+      $("v-pread").textContent = t.fmt(preAd);
+      $("v-net").textContent = t.fmt(net);
+      $("v-net").className = "v " + (net >= 0 ? "pos" : "neg");
+      $("v-margin").textContent = margin.toFixed(1) + "%";
+      $("v-margin").className = "v " + (margin >= 0 ? "pos" : "neg");
+      $("v-roas").textContent = beRoas === null ? "—" : beRoas.toFixed(1) + "%";
+    }
+
+    ["price", "cogs", "ship", "feePct", "ad", "retPct"].forEach((id) => {
+      $(id).addEventListener("input", calc);
+    });
+    $("langBtn").addEventListener("click", () => {
+      lang = lang === "en" ? "ko" : "en";
+      if (lang === "ko" && Number($("price").value) === 30) {
+        $("price").value = 30000;
+        $("cogs").value = 12000;
+        $("ship").value = 3500;
+        $("ad").value = 3000;
+      } else if (lang === "en" && Number($("price").value) === 30000) {
+        $("price").value = 30;
+        $("cogs").value = 12;
+        $("ship").value = 3.5;
+        $("ad").value = 3;
+      }
+      applyLang();
+    });
+
+    applyLang();
+  </script>
+</body>
+</html>
