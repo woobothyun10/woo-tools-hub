@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Woo Tools — 로그인 없는 무료 업무 도구 모음</title>
+  <meta name="description" content="설치·회원가입·서버 전송 없이 브라우저에서 10초 만에 바로 쓰는 셀러 마진/ROAS 계산기, 프리랜서 인보이스·견적서 생성기." />
+  <style>
+    :root { --bg:#f8fafc; --fg:#0f172a; --mut:#475569; --card:#fff; --bd:#e2e8f0; --acc:#0f172a; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",sans-serif; background:var(--bg); color:var(--fg); line-height:1.55; }
+    .wrap { max-width:860px; margin:0 auto; padding:48px 20px 64px; }
+    header { margin-bottom:36px; }
+    .badge { display:inline-block; font-size:12px; font-weight:600; color:#334155; background:#e2e8f0; padding:4px 10px; border-radius:999px; margin-bottom:14px; }
+    h1 { font-size:32px; letter-spacing:-0.02em; margin:0 0 10px; }
+    .sub { color:var(--mut); font-size:16px; margin:0; }
+    .lang { margin-top:16px; }
+    .lang button { background:#fff; border:1px solid var(--bd); padding:6px 12px; border-radius:8px; cursor:pointer; font-size:13px; color:var(--fg); }
+    .lang button.on { background:var(--acc); color:#fff; border-color:var(--acc); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; }
+    .card { background:var(--card); border:1px solid var(--bd); border-radius:16px; padding:24px; display:flex; flex-direction:column; gap:10px; }
+    .card h2 { margin:0; font-size:20px; }
+    .card p { margin:0; color:var(--mut); font-size:14px; flex:1; }
+    .meta { font-size:12px; color:#64748b; }
+    .btns { display:flex; gap:10px; flex-wrap:wrap; margin-top:6px; }
+    .btn { display:inline-block; text-decoration:none; font-size:14px; font-weight:600; padding:10px 14px; border-radius:10px; background:var(--acc); color:#fff; }
+    .btn.sec { background:#fff; color:var(--fg); border:1px solid var(--bd); }
+    .note { margin-top:34px; padding:18px 20px; background:#fff; border:1px solid var(--bd); border-radius:14px; font-size:14px; color:var(--mut); }
+    footer { margin-top:40px; font-size:13px; color:#64748b; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+    footer a { color:#334155; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="badge">No Login · No Server Upload · 100% Free</span>
+      <h1 id="t-title">Woo Tools — 무료 업무 도구 모음</h1>
+      <p class="sub" id="t-sub">설치나 회원가입 없이 브라우저에서 바로 열고 끝내는 가벼운 실무 도구들입니다. 입력한 데이터는 기기 밖으로 전송되지 않습니다.</p>
+      <div class="lang">
+        <button id="b-ko" class="on" onclick="setLang('ko')">한국어</button>
+        <button id="b-en" onclick="setLang('en')">English</button>
+      </div>
+    </header>
+
+    <section class="grid">
+      <article class="card">
+        <span class="meta" id="m1">셀러 · 소상공인</span>
+        <h2>MarginDesk Lite</h2>
+        <p id="d1">스마트스토어·쿠팡·Etsy 판매가, 원가, 배송비, 수수료, 광고비, 반품률을 넣고 순이익·마진율·손익분기 ROAS를 즉시 계산합니다.</p>
+        <div class="btns">
+          <a class="btn" href="./tools/margindesk/" id="o1">바로 쓰기 (무료)</a>
+          <a class="btn sec" href="https://woobothyun.gumroad.com/l/margindesk" target="_blank" rel="noopener" id="p1">오프라인 풀버전 ($3)</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <span class="meta" id="m2">프리랜서 · 1인 사업자</span>
+        <h2>InvoiceFold</h2>
+        <p id="d2">한/영 전환, USD·KRW·EUR·GBP, 부가세 +10%·원천징수 -3.3% 자동 계산까지 되는 A4 인보이스·견적서 생성기입니다.</p>
+        <div class="btns">
+          <a class="btn" href="./tools/invoicefold/" id="o2">바로 쓰기 (무료)</a>
+          <a class="btn sec" href="https://woobothyun.gumroad.com/l/invoicefold" target="_blank" rel="noopener" id="p2">오프라인 ZIP 보관본 ($3)</a>
+        </div>
+      </article>
+    </section>
+
+    <div class="note" id="t-note">
+      <strong>모든 도구는 브라우저에서만 동작합니다.</strong> 입력한 금액·거래처 정보는 서버로 전송되지 않으며, 인터넷이 꺼져 있어도 저장해 둔 HTML 파일로 그대로 쓸 수 있습니다. 더 많은 오프라인 도구·템플릿은 아래 스토어에서 볼 수 있습니다.
+    </div>
+
+    <footer>
+      <span>© Woo Tools</span>
+      <span><a href="https://woobothyun.gumroad.com/" target="_blank" rel="noopener">Woo Tools Store (Gumroad)</a></span>
+    </footer>
+  </div>
+
+  <script>
+    const T = {
+      ko: {
+        title: "Woo Tools — 무료 업무 도구 모음",
+        sub: "설치나 회원가입 없이 브라우저에서 바로 열고 끝내는 가벼운 실무 도구들입니다. 입력한 데이터는 기기 밖으로 전송되지 않습니다.",
+        m1: "셀러 · 소상공인",
+        d1: "스마트스토어·쿠팡·Etsy 판매가, 원가, 배송비, 수수료, 광고비, 반품률을 넣고 순이익·마진율·손익분기 ROAS를 즉시 계산합니다.",
+        o1: "바로 쓰기 (무료)",
+        p1: "오프라인 풀버전 ($3)",
+        m2: "프리랜서 · 1인 사업자",
+        d2: "한/영 전환, USD·KRW·EUR·GBP, 부가세 +10%·원천징수 -3.3% 자동 계산까지 되는 A4 인보이스·견적서 생성기입니다.",
+        o2: "바로 쓰기 (무료)",
+        p2: "오프라인 ZIP 보관본 ($3)",
+        note: "<strong>모든 도구는 브라우저에서만 동작합니다.</strong> 입력한 금액·거래처 정보는 서버로 전송되지 않으며, 인터넷이 꺼져 있어도 저장해 둔 HTML 파일로 그대로 쓸 수 있습니다. 더 많은 오프라인 도구·템플릿은 아래 스토어에서 볼 수 있습니다."
+      },
+      en: {
+        title: "Woo Tools — Free No-Login Browser Tools",
+        sub: "Fast, privacy-first utilities that run locally in your browser. No account, no install, no data leaves your device.",
+        m1: "E-commerce Sellers",
+        d1: "Calculate net profit, margin %, and break-even ROAS for Amazon, Etsy, Shopify, SmartStore, and Coupang in seconds.",
+        o1: "Open Tool (Free)",
+        p1: "Offline Full Pack ($3)",
+        m2: "Freelancers & Solo Studios",
+        d2: "Create clean A4 invoices and quotes with EN/KR switching, 4 currencies, VAT +10%, and -3.3% withholding tax presets.",
+        o2: "Open Tool (Free)",
+        p2: "Offline ZIP Bundle ($3)",
+        note: "<strong>Everything runs 100% locally in your browser.</strong> Nothing you type is sent to any server. Browse all offline tools and printable kits at the Woo Tools store below."
+      }
+    };
+    function setLang(l) {
+      const x = T[l];
+      document.documentElement.lang = l;
+      document.getElementById('b-ko').classList.toggle('on', l === 'ko');
+      document.getElementById('b-en').classList.toggle('on', l === 'en');
+      document.getElementById('t-title').textContent = x.title;
+      document.getElementById('t-sub').textContent = x.sub;
+      document.getElementById('m1').textContent = x.m1;
+      document.getElementById('d1').textContent = x.d1;
+      document.getElementById('o1').textContent = x.o1;
+      document.getElementById('p1').textContent = x.p1;
+      document.getElementById('m2').textContent = x.m2;
+      document.getElementById('d2').textContent = x.d2;
+      document.getElementById('o2').textContent = x.o2;
+      document.getElementById('p2').textContent = x.p2;
+      document.getElementById('t-note').innerHTML = x.note;
+    }
+  </script>
+</body>
+</html>
