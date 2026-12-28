@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CSV2JSON — 로컬 CSV·TSV → JSON 변환기 | Woo Tools</title>
+  <meta name="description" content="로그인·서버 전송 없이 브라우저에서 CSV·TSV 파일을 JSON 배열·객체로 즉시 변환하고 복사·다운로드합니다." />
+  <style>
+    :root { --bg:#f8fafc; --fg:#0f172a; --mut:#475569; --card:#fff; --bd:#e2e8f0; --acc:#0f172a; --ok:#0f766e; --err:#b91c1c; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",sans-serif; background:var(--bg); color:var(--fg); line-height:1.5; }
+    .wrap { max-width:960px; margin:0 auto; padding:28px 18px 60px; }
+    .top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:20px; }
+    .back { font-size:13px; color:var(--mut); text-decoration:none; }
+    h1 { margin:4px 0 6px; font-size:26px; letter-spacing:-0.02em; }
+    .sub { margin:0; font-size:14px; color:var(--mut); }
+    .lang { display:flex; gap:6px; }
+    .lang button { background:#fff; border:1px solid var(--bd); padding:6px 11px; border-radius:8px; cursor:pointer; font-size:13px; }
+    .lang button.on { background:var(--acc); color:#fff; border-color:var(--acc); }
+    .panel { background:var(--card); border:1px solid var(--bd); border-radius:14px; padding:18px; margin-bottom:14px; }
+    .controls { display:flex; flex-wrap:wrap; gap:12px 18px; align-items:center; font-size:13px; color:var(--fg); }
+    .controls label { display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
+    .controls select { border:1px solid var(--bd); border-radius:6px; padding:4px 8px; background:#fff; font-size:13px; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    @media (max-width:740px) { .grid { grid-template-columns:1fr; } }
+    textarea { width:100%; min-height:260px; border:1px solid var(--bd); border-radius:10px; padding:12px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px; line-height:1.45; resize:vertical; background:#fcfdff; color:var(--fg); }
+    .label-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:13px; font-weight:600; }
+    .btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    button.btn, a.btn { display:inline-block; text-decoration:none; border:1px solid var(--acc); background:var(--acc); color:#fff; padding:9px 14px; border-radius:9px; font-size:13px; font-weight:600; cursor:pointer; }
+    button.btn.sec, a.btn.sec { background:#fff; color:var(--fg); border-color:var(--bd); }
+    .status { font-size:13px; margin-top:10px; color:var(--ok); font-weight:500; }
+    .status.err { color:var(--err); }
+    .promo { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; font-size:13.5px; color:var(--mut); }
+    .file-input { display:none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <a class="back" href="../../" id="t-back">← Woo Tools 허브로</a>
+        <h1 id="t-title">CSV2JSON</h1>
+        <p class="sub" id="t-sub">로그인·서버 전송 없이 브라우저에서 CSV·TSV를 JSON 배열·객체로 변환합니다.</p>
+      </div>
+      <div class="lang">
+        <button id="b-ko" class="on" onclick="setLang('ko')">한국어</button>
+        <button id="b-en" onclick="setLang('en')">English</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="controls">
+        <label><span id="t-delim">구분자</span>
+          <select id="delim" onchange="convert()">
+            <option value="auto" id="opt-auto">자동</option>
+            <option value=",">CSV (,)</option>
+            <option value="\t">TSV (Tab)</option>
+            <option value=";">Semicolon (;)</option>
+          </select>
+        </label>
+        <label><span id="t-indent">들여쓰기</span>
+          <select id="indent" onchange="convert()">
+            <option value="2">2 spaces</option>
+            <option value="4">4 spaces</option>
+            <option value="0" id="opt-min">압축 (Minify)</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="hasHeader" checked onchange="convert()" /><span id="t-hdr">첫 행을 헤더(키)로 사용</span></label>
+        <label><input type="checkbox" id="autoType" onchange="convert()" /><span id="t-type">숫자·불리언 자동 변환 (앞자리 0 유지)</span></label>
+        <label><input type="checkbox" id="skipEmpty" checked onchange="convert()" /><span id="t-empty">빈 행 제외</span></label>
+      </div>
+      <div class="btns">
+        <button class="btn sec" onclick="loadSample()" id="t-sample">샘플 불러오기</button>
+        <button class="btn sec" onclick="document.getElementById('fileIn').click()" id="t-upload">CSV 파일 열기</button>
+        <input class="file-input" id="fileIn" type="file" accept=".csv,.tsv,.txt" onchange="readFile(event)" />
+        <button class="btn" onclick="convert()" id="t-run">JSON 변환</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <div class="label-row">
+          <span id="t-in-lbl">CSV / TSV 입력</span>
+          <button class="btn sec" style="padding:4px 9px;font-size:12px" onclick="clearAll()" id="t-clear">비우기</button>
+        </div>
+        <textarea id="input" placeholder="sku,name,price,active&#10;00104,USB Hub,19900,true" oninput="convert()"></textarea>
+      </div>
+
+      <div class="panel">
+        <div class="label-row">
+          <span id="t-out-lbl">JSON 결과</span>
+          <span id="meta" style="font-weight:400;color:var(--mut);font-size:12px"></span>
+        </div>
+        <textarea id="output" readonly></textarea>
+        <div class="btns">
+          <button class="btn" onclick="copyOut()" id="t-copy">결과 복사</button>
+          <button class="btn sec" onclick="downloadOut()" id="t-dl">.json 다운로드</button>
+        </div>
+        <div id="status" class="status"></div>
+      </div>
+    </div>
+
+    <div class="panel promo">
+      <span id="t-promo">반대 방향 변환이나 중복·빈 행 정리가 필요하신가요?</span>
+      <div class="btns" style="margin-top:0">
+        <a class="btn sec" href="../json2csv/" id="t-link1">JSON2CSV</a>
+        <a class="btn sec" href="../csv-clean/" id="t-link2">CSV CleanBench</a>
+        <a class="btn" href="https://woobothyun.gumroad.com/l/csv-desk-kit" target="_blank" rel="noopener" id="t-link3">CSV Desk Kit ($5)</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const I18N = {
+      ko: {
+        back: "← Woo Tools 허브로",
+        title: "CSV2JSON",
+        sub: "로그인·서버 전송 없이 브라우저에서 CSV·TSV를 JSON 배열·객체로 변환합니다.",
+        delim: "구분자", optAuto: "자동", indent: "들여쓰기", optMin: "압축 (Minify)",
+        hdr: "첫 행을 헤더(키)로 사용",
+        type: "숫자·불리언 자동 변환 (앞자리 0 유지)",
+        empty: "빈 행 제외",
+        sample: "샘플 불러오기", upload: "CSV 파일 열기", run: "JSON 변환",
+        inLbl: "CSV / TSV 입력", outLbl: "JSON 결과", clear: "비우기",
+        copy: "결과 복사", dl: ".json 다운로드",
+        copied: "클립보드에 복사했어요.",
+        promo: "반대 방향 변환이나 중복·빈 행 정리가 필요하신가요?",
+        meta: (r, c) => `${r}개 항목 · ${c}개 열`,
+        errEmpty: "변환할 CSV 내용을 입력해 주세요."
+      },
+      en: {
+        back: "← Back to Woo Tools",
+        title: "CSV2JSON",
+        sub: "Convert CSV/TSV to JSON arrays locally in your browser. Zero uploads, no login.",
+        delim: "Delimiter", optAuto: "Auto", indent: "Indent", optMin: "Minify",
+        hdr: "First row as header",
+        type: "Auto-parse numbers & booleans (keep leading zeros)",
+        empty: "Skip blank rows",
+        sample: "Load Sample", upload: "Open CSV File", run: "Convert to JSON",
+        inLbl: "CSV / TSV Input", outLbl: "JSON Output", clear: "Clear",
+        copy: "Copy JSON", dl: "Download .json",
+        copied: "Copied to clipboard.",
+        promo: "Need reverse conversion or duplicate cleanup?",
+        meta: (r, c) => `${r} rows · ${c} cols`,
+        errEmpty: "Paste or open CSV data first."
+      }
+    };
+    let lang = "ko";
+
+    function setLang(l) {
+      lang = l;
+      const t = I18N[l];
+      document.documentElement.lang = l;
+      document.getElementById("b-ko").classList.toggle("on", l === "ko");
+      document.getElementById("b-en").classList.toggle("on", l === "en");
+      document.getElementById("t-back").textContent = t.back;
+      document.getElementById("t-title").textContent = t.title;
+      document.getElementById("t-sub").textContent = t.sub;
+      document.getElementById("t-delim").textContent = t.delim;
+      document.getElementById("opt-auto").textContent = t.optAuto;
+      document.getElementById("t-indent").textContent = t.indent;
+      document.getElementById("opt-min").textContent = t.optMin;
+      document.getElementById("t-hdr").textContent = t.hdr;
+      document.getElementById("t-type").textContent = t.type;
+      document.getElementById("t-empty").textContent = t.empty;
+      document.getElementById("t-sample").textContent = t.sample;
+      document.getElementById("t-upload").textContent = t.upload;
+      document.getElementById("t-run").textContent = t.run;
+      document.getElementById("t-in-lbl").textContent = t.inLbl;
+      document.getElementById("t-out-lbl").textContent = t.outLbl;
+      document.getElementById("t-clear").textContent = t.clear;
+      document.getElementById("t-copy").textContent = t.copy;
+      document.getElementById("t-dl").textContent = t.dl;
+      document.getElementById("t-promo").textContent = t.promo;
+      convert();
+    }
+
+    function detectDelim(text) {
+      const firstLine = text.split(/\r?\n/).find(l => l.trim().length > 0) || "";
+      const counts = { ",": (firstLine.match(/,/g) || []).length, "\t": (firstLine.match(/\t/g) || []).length, ";": (firstLine.match(/;/g) || []).length };
+      let best = ",";
+      for (const k of ["\t", ";"]) if (counts[k] > counts[best]) best = k;
+      return best;
+    }
+
+    function parseCSV(text, delim) {
+      const rows = [];
+      let row = [];
+      let cell = "";
+      let inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { cell += '"'; i++; }
+          else if (ch === '"') inQuotes = false;
+          else cell += ch;
+        } else {
+          if (ch === '"') inQuotes = true;
+          else if (ch === delim) { row.push(cell); cell = ""; }
+          else if (ch === "\r" && next === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; i++; }
+          else if (ch === "\n" || ch === "\r") { row.push(cell); rows.push(row); row = []; cell = ""; }
+          else cell += ch;
+        }
+      }
+      if (cell.length > 0 || row.length > 0) { row.push(cell); rows.push(row); }
+      return rows;
+    }
+
+    function castValue(v, autoType) {
+      if (!autoType) return v;
+      const trimmed = v.trim();
+      if (trimmed === "") return "";
+      if (trimmed.toLowerCase() === "true") return true;
+      if (trimmed.toLowerCase() === "false") return false;
+      if (trimmed.toLowerCase() === "null") return null;
+      // Preserve leading zeros like "00104" or "01012345678"
+      if (/^0\d+$/.test(trimmed)) return v;
+      if (/^-?\d+(\.\d+)?$/.test(trimmed)) return Number(trimmed);
+      return v;
+    }
+
+    function convert() {
+      const raw = document.getElementById("input").value.replace(/^\uFEFF/, "");
+      const outEl = document.getElementById("output");
+      const metaEl = document.getElementById("meta");
+      const statusEl = document.getElementById("status");
+      statusEl.textContent = "";
+      statusEl.className = "status";
+      if (!raw.trim()) {
+        outEl.value = "";
+        metaEl.textContent = "";
+        return;
+      }
+      const dChoice = document.getElementById("delim").value;
+      const delim = dChoice === "auto" ? detectDelim(raw) : (dChoice === "\\t" ? "\t" : dChoice);
+      const skipEmpty = document.getElementById("skipEmpty").checked;
+      const hasHeader = document.getElementById("hasHeader").checked;
+      const autoType = document.getElementById("autoType").checked;
+      const indent = Number(document.getElementById("indent").value);
+
+      let rows = parseCSV(raw, delim);
+      if (skipEmpty) rows = rows.filter(r => r.some(c => c.trim() !== ""));
+      if (!rows.length) {
+        outEl.value = "";
+        metaEl.textContent = "";
+        statusEl.textContent = I18N[lang].errEmpty;
+        statusEl.className = "status err";
+        return;
+      }
+
+      let result;
+      let colCount = rows[0].length;
+      if (hasHeader) {
+        const headers = rows[0].map((h, i) => h.trim() || `col_${i + 1}`);
+        colCount = headers.length;
+        result = rows.slice(1).map(r => {
+          const obj = {};
+          headers.forEach((h, i) => { obj[h] = castValue(r[i] ?? "", autoType); });
+          return obj;
+        });
+      } else {
+        result = rows.map(r => r.map(c => castValue(c, autoType)));
+      }
+      outEl.value = JSON.stringify(result, null, indent);
+      metaEl.textContent = I18N[lang].meta(result.length, colCount);
+    }
+
+    function loadSample() {
+      document.getElementById("input").value =
+        'order_id,customer,total,paid,channel\n' +
+        '00104,Minseo Kim,19900,true,SmartStore\n' +
+        '00105,"Lee, Jiwon",34500,false,Coupang\n' +
+        '00106,Alex Park,12000,true,Etsy';
+      convert();
+    }
+
+    function readFile(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => { document.getElementById("input").value = reader.result; convert(); };
+      reader.readAsText(f, "utf-8");
+    }
+
+    function clearAll() {
+      document.getElementById("input").value = "";
+      document.getElementById("output").value = "";
+      document.getElementById("meta").textContent = "";
+      document.getElementById("status").textContent = "";
+    }
+
+    async function copyOut() {
+      const val = document.getElementById("output").value;
+      if (!val) return;
+      await navigator.clipboard.writeText(val);
+      const s = document.getElementById("status");
+      s.className = "status";
+      s.textContent = I18N[lang].copied;
+    }
+
+    function downloadOut() {
+      const val = document.getElementById("output").value;
+      if (!val) return;
+      const blob = new Blob([val], { type: "application/json;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "converted.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+  </script>
+</body>
+</html>
