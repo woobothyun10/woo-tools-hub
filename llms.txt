@@ -10,6 +10,7 @@ Free, no-login browser utilities that run 100% locally (no server uploads).
 - JSON2CSV: https://woobothyun10.github.io/woo-tools-hub/tools/json2csv/ — Local-only JSON array/nested object to Excel-ready UTF-8 BOM CSV converter with leading-zero preservation (KR/EN)
 - DiffDesk: https://woobothyun10.github.io/woo-tools-hub/tools/diffdesk/ — Local-only line-by-line text, contract & code diff checker with copy/download (KR/EN)
 - CSV2JSON: https://woobothyun10.github.io/woo-tools-hub/tools/csv2json/ — Local-only CSV/TSV to JSON converter with auto delimiter, leading-zero protection & optional type parsing (KR/EN)
+- TextClean: https://woobothyun10.github.io/woo-tools-hub/tools/textclean/ — Local-only text, line-break, whitespace & duplicate-line cleaner with live char/UTF-8 byte counter (KR/EN)
 
 ## Offline Paid Packs (Gumroad)
 - Store: https://woobothyun.gumroad.com/
