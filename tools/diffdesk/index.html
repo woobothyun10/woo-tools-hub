@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DiffDesk — 로그인 없는 로컬 텍스트·계약서 비교기 | Woo Tools</title>
+  <meta name="description" content="기밀 계약서·원고·코드 변경점을 서버 업로드 없이 브라우저에서 즉시 비교합니다. 추가·삭제 줄 강조, 변경만 보기, 결과 복사 지원." />
+  <style>
+    :root {
+      --bg:#f8fafc; --fg:#0f172a; --mut:#475569; --card:#fff; --bd:#e2e8f0;
+      --acc:#0f172a; --add-bg:#ecfdf5; --add-fg:#065f46; --del-bg:#fef2f2; --del-fg:#991b1b;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",sans-serif; background:var(--bg); color:var(--fg); line-height:1.5; }
+    .wrap { max-width:1040px; margin:0 auto; padding:28px 18px 56px; }
+    .top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:20px; }
+    .back { font-size:13px; color:#334155; text-decoration:none; display:inline-block; margin-bottom:8px; }
+    h1 { margin:0 0 6px; font-size:26px; letter-spacing:-0.02em; }
+    .sub { margin:0; color:var(--mut); font-size:14px; }
+    .lang { display:flex; gap:6px; }
+    .lang button { background:#fff; border:1px solid var(--bd); padding:6px 12px; border-radius:8px; cursor:pointer; font-size:13px; }
+    .lang button.on { background:var(--acc); color:#fff; border-color:var(--acc); }
+    .panel { background:var(--card); border:1px solid var(--bd); border-radius:14px; padding:18px; margin-bottom:16px; }
+    .editors { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    @media (max-width:740px) { .editors { grid-template-columns:1fr; } }
+    label { display:block; font-size:13px; font-weight:600; margin-bottom:6px; }
+    textarea { width:100%; min-height:200px; resize:vertical; border:1px solid var(--bd); border-radius:10px; padding:10px 12px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:13px; line-height:1.45; }
+    .controls { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:14px; }
+    .btn { background:var(--acc); color:#fff; border:1px solid var(--acc); border-radius:9px; padding:9px 14px; font-size:13px; font-weight:600; cursor:pointer; text-decoration:none; display:inline-block; }
+    .btn.sec { background:#fff; color:var(--fg); border:1px solid var(--bd); }
+    .chk { display:flex; align-items:center; gap:6px; font-size:13px; color:#334155; cursor:pointer; }
+    .stats { display:flex; gap:14px; flex-wrap:wrap; font-size:13px; margin-bottom:12px; }
+    .pill { padding:4px 10px; border-radius:999px; font-weight:600; font-size:12px; background:#e2e8f0; color:#334155; }
+    .pill.add { background:var(--add-bg); color:var(--add-fg); }
+    .pill.del { background:var(--del-bg); color:var(--del-fg); }
+    .diff-box { border:1px solid var(--bd); border-radius:10px; overflow:auto; max-height:520px; background:#fff; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:13px; }
+    .line { display:grid; grid-template-columns:44px 44px 24px 1fr; padding:3px 8px; border-bottom:1px solid #f1f5f9; white-space:pre-wrap; word-break:break-word; }
+    .line .ln { color:#94a3b8; font-size:11px; text-align:right; padding-right:8px; user-select:none; }
+    .line .sig { font-weight:700; text-align:center; user-select:none; }
+    .line.add { background:var(--add-bg); color:var(--add-fg); }
+    .line.del { background:var(--del-bg); color:var(--del-fg); }
+    .empty { padding:24px; text-align:center; color:var(--mut); font-size:14px; }
+    .cta { margin-top:20px; background:#fff; border:1px solid var(--bd); border-radius:14px; padding:18px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .cta p { margin:0; font-size:14px; color:var(--mut); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <a class="back" href="../../" id="t-back">← Woo Tools 허브로 돌아가기</a>
+        <h1 id="t-title">DiffDesk — 로컬 텍스트·계약서 비교기</h1>
+        <p class="sub" id="t-sub">입력한 문서는 서버로 전송되지 않고 브라우저 안에서만 비교됩니다.</p>
+      </div>
+      <div class="lang">
+        <button id="b-ko" class="on" onclick="setLang('ko')">한국어</button>
+        <button id="b-en" onclick="setLang('en')">English</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="editors">
+        <div>
+          <label for="oldText" id="t-old">원본 (Before)</label>
+          <textarea id="oldText" placeholder="원본 텍스트를 붙여넣으세요."></textarea>
+        </div>
+        <div>
+          <label for="newText" id="t-new">수정본 (After)</label>
+          <textarea id="newText" placeholder="수정본 텍스트를 붙여넣으세요."></textarea>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn" id="b-run" onclick="runDiff()">비교 실행</button>
+        <button class="btn sec" id="b-sample" onclick="loadSample()">샘플 불러오기</button>
+        <button class="btn sec" id="b-clear" onclick="clearAll()">지우기</button>
+        <label class="chk"><input type="checkbox" id="optTrim" /> <span id="t-trim">앞뒤 공백 무시</span></label>
+        <label class="chk"><input type="checkbox" id="optCase" /> <span id="t-case">대소문자 무시</span></label>
+        <label class="chk"><input type="checkbox" id="optOnly" onchange="renderLast()" /> <span id="t-only">변경된 줄만 보기</span></label>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="stats">
+        <span class="pill add" id="st-add">+0 추가</span>
+        <span class="pill del" id="st-del">-0 삭제</span>
+        <span class="pill" id="st-same">0 동일</span>
+        <button class="btn sec" style="margin-left:auto;padding:5px 10px;font-size:12px" id="b-copy" onclick="copyDiff()">변경 결과 복사</button>
+        <button class="btn sec" style="padding:5px 10px;font-size:12px" id="b-dl" onclick="downloadDiff()">.diff 다운로드</button>
+      </div>
+      <div class="diff-box" id="diffOut">
+        <div class="empty" id="t-empty">원본과 수정본을 입력하고 "비교 실행"을 눌러 주세요.</div>
+      </div>
+    </div>
+
+    <div class="cta">
+      <p id="t-cta"><strong>문서 실무가 잦다면:</strong> 한/영 A4 인보이스·견적서 생성기(InvoiceFold)와 오프라인 업무 도구를 함께 써보세요.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn sec" href="../invoicefold/" id="t-inv">InvoiceFold 열기</a>
+        <a class="btn" href="https://woobothyun.gumroad.com/l/invoicefold" target="_blank" rel="noopener" id="t-store">InvoiceFold ZIP ($3)</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let lang = 'ko';
+    let lastOps = [];
+    const T = {
+      ko: {
+        back: '← Woo Tools 허브로 돌아가기',
+        title: 'DiffDesk — 로컬 텍스트·계약서 비교기',
+        sub: '입력한 문서는 서버로 전송되지 않고 브라우저 안에서만 비교됩니다.',
+        old: '원본 (Before)',
+        new: '수정본 (After)',
+        phOld: '원본 텍스트를 붙여넣으세요.',
+        phNew: '수정본 텍스트를 붙여넣으세요.',
+        run: '비교 실행',
+        sample: '샘플 불러오기',
+        clear: '지우기',
+        trim: '앞뒤 공백 무시',
+        icase: '대소문자 무시',
+        only: '변경된 줄만 보기',
+        copy: '변경 결과 복사',
+        copied: '복사됨',
+        dl: '.diff 다운로드',
+        empty: '원본과 수정본을 입력하고 "비교 실행"을 눌러 주세요.',
+        nodiff: '두 문서의 내용이 동일합니다.',
+        add: (n) => `+${n} 추가`,
+        del: (n) => `-${n} 삭제`,
+        same: (n) => `${n} 동일`,
+        cta: '<strong>문서 실무가 잦다면:</strong> 한/영 A4 인보이스·견적서 생성기(InvoiceFold)와 오프라인 업무 도구를 함께 써보세요.',
+        inv: 'InvoiceFold 열기',
+        store: 'InvoiceFold ZIP ($3)'
+      },
+      en: {
+        back: '← Back to Woo Tools Hub',
+        title: 'DiffDesk — Local Text & Contract Diff',
+        sub: 'Your text never leaves your browser. Compare drafts, contracts, and code 100% locally.',
+        old: 'Original (Before)',
+        new: 'Revised (After)',
+        phOld: 'Paste original text here.',
+        phNew: 'Paste revised text here.',
+        run: 'Compare',
+        sample: 'Load Sample',
+        clear: 'Clear',
+        trim: 'Ignore leading/trailing spaces',
+        icase: 'Ignore case',
+        only: 'Show changed lines only',
+        copy: 'Copy diff',
+        copied: 'Copied',
+        dl: 'Download .diff',
+        empty: 'Paste both versions and click "Compare".',
+        nodiff: 'No differences found.',
+        add: (n) => `+${n} added`,
+        del: (n) => `-${n} removed`,
+        same: (n) => `${n} unchanged`,
+        cta: '<strong>Need clean business docs too?</strong> Pair this with InvoiceFold (local A4 invoice & quote builder).',
+        inv: 'Open InvoiceFold',
+        store: 'InvoiceFold ZIP ($3)'
+      }
+    };
+
+    function setLang(l) {
+      lang = l;
+      const x = T[l];
+      document.documentElement.lang = l;
+      document.getElementById('b-ko').classList.toggle('on', l === 'ko');
+      document.getElementById('b-en').classList.toggle('on', l === 'en');
+      document.getElementById('t-back').textContent = x.back;
+      document.getElementById('t-title').textContent = x.title;
+      document.getElementById('t-sub').textContent = x.sub;
+      document.getElementById('t-old').textContent = x.old;
+      document.getElementById('t-new').textContent = x.new;
+      document.getElementById('oldText').placeholder = x.phOld;
+      document.getElementById('newText').placeholder = x.phNew;
+      document.getElementById('b-run').textContent = x.run;
+      document.getElementById('b-sample').textContent = x.sample;
+      document.getElementById('b-clear').textContent = x.clear;
+      document.getElementById('t-trim').textContent = x.trim;
+      document.getElementById('t-case').textContent = x.icase;
+      document.getElementById('t-only').textContent = x.only;
+      document.getElementById('b-copy').textContent = x.copy;
+      document.getElementById('b-dl').textContent = x.dl;
+      document.getElementById('t-cta').innerHTML = x.cta;
+      document.getElementById('t-inv').textContent = x.inv;
+      document.getElementById('t-store').textContent = x.store;
+      renderLast();
+    }
+
+    function norm(s) {
+      let v = s;
+      if (document.getElementById('optTrim').checked) v = v.trim();
+      if (document.getElementById('optCase').checked) v = v.toLowerCase();
+      return v;
+    }
+
+    function lcsDiff(a, b) {
+      const m = a.length, n = b.length;
+      const dp = Array.from({ length: m + 1 }, () => new Uint32Array(n + 1));
+      for (let i = m - 1; i >= 0; i--) {
+        const ai = norm(a[i]);
+        for (let j = n - 1; j >= 0; j--) {
+          if (ai === norm(b[j])) dp[i][j] = dp[i + 1][j + 1] + 1;
+          else dp[i][j] = dp[i + 1][j] >= dp[i][j + 1] ? dp[i + 1][j] : dp[i][j + 1];
+        }
+      }
+      const ops = [];
+      let i = 0, j = 0, oa = 1, ob = 1;
+      while (i < m && j < n) {
+        if (norm(a[i]) === norm(b[j])) {
+          ops.push({ type: 'same', a: oa++, b: ob++, text: a[i] });
+          i++; j++;
+        } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+          ops.push({ type: 'del', a: oa++, b: '', text: a[i++] });
+        } else {
+          ops.push({ type: 'add', a: '', b: ob++, text: b[j++] });
+        }
+      }
+      while (i < m) ops.push({ type: 'del', a: oa++, b: '', text: a[i++] });
+      while (j < n) ops.push({ type: 'add', a: '', b: ob++, text: b[j++] });
+      return ops;
+    }
+
+    function runDiff() {
+      const aRaw = document.getElementById('oldText').value.replace(/\r\n/g, '\n');
+      const bRaw = document.getElementById('newText').value.replace(/\r\n/g, '\n');
+      if (!aRaw && !bRaw) { lastOps = []; renderLast(); return; }
+      const a = aRaw.split('\n');
+      const b = bRaw.split('\n');
+      lastOps = lcsDiff(a, b);
+      renderLast();
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderLast() {
+      const x = T[lang];
+      const out = document.getElementById('diffOut');
+      const only = document.getElementById('optOnly').checked;
+      let add = 0, del = 0, same = 0;
+      for (const o of lastOps) {
+        if (o.type === 'add') add++;
+        else if (o.type === 'del') del++;
+        else same++;
+      }
+      document.getElementById('st-add').textContent = x.add(add);
+      document.getElementById('st-del').textContent = x.del(del);
+      document.getElementById('st-same').textContent = x.same(same);
+
+      if (!lastOps.length) {
+        out.innerHTML = `<div class="empty">${x.empty}</div>`;
+        return;
+      }
+      const rows = only ? lastOps.filter(o => o.type !== 'same') : lastOps;
+      if (!rows.length) {
+        out.innerHTML = `<div class="empty">${x.nodiff}</div>`;
+        return;
+      }
+      out.innerHTML = rows.map(o => {
+        const sig = o.type === 'add' ? '+' : (o.type === 'del' ? '-' : ' ');
+        return `<div class="line ${o.type}"><span class="ln">${o.a}</span><span class="ln">${o.b}</span><span class="sig">${sig}</span><span>${esc(o.text)}</span></div>`;
+      }).join('');
+    }
+
+    function buildPlainDiff() {
+      return lastOps.map(o => (o.type === 'add' ? '+ ' : o.type === 'del' ? '- ' : '  ') + o.text).join('\n');
+    }
+
+    async function copyDiff() {
+      if (!lastOps.length) return;
+      await navigator.clipboard.writeText(buildPlainDiff());
+      const btn = document.getElementById('b-copy');
+      btn.textContent = T[lang].copied;
+      setTimeout(() => { btn.textContent = T[lang].copy; }, 1400);
+    }
+
+    function downloadDiff() {
+      if (!lastOps.length) return;
+      const blob = new Blob([buildPlainDiff()], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'diffdesk-result.diff';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function loadSample() {
+      if (lang === 'ko') {
+        document.getElementById('oldText').value = [
+          '제1조 (용역 범위)',
+          '계약 기간은 2027년 1월 1일부터 1월 31일까지로 한다.',
+          '총 용역 대금은 금 1,500,000원(부가세 별도)으로 한다.',
+          '수정 요청은 납품 후 7일 이내 최대 2회 제공한다.',
+          '지체상금은 지체 일수당 0.1%로 한다.'
+        ].join('\n');
+        document.getElementById('newText').value = [
+          '제1조 (용역 범위)',
+          '계약 기간은 2027년 1월 1일부터 2월 15일까지로 한다.',
+          '총 용역 대금은 금 1,800,000원(부가세 별도)으로 한다.',
+          '수정 요청은 납품 후 7일 이내 최대 2회 제공한다.',
+          '추가 범위 요청 시 별도 견적서를 발행한다.',
+          '지체상금은 지체 일수당 0.1%로 한다.'
+        ].join('\n');
+      } else {
+        document.getElementById('oldText').value = [
+          'Section 1 (Scope)',
+          'Delivery window: Jan 1 - Jan 31, 2027.',
+          'Total fee: $1,200 (excl. tax).',
+          'Includes up to 2 revisions within 7 days.'
+        ].join('\n');
+        document.getElementById('newText').value = [
+          'Section 1 (Scope)',
+          'Delivery window: Jan 1 - Feb 15, 2027.',
+          'Total fee: $1,450 (excl. tax).',
+          'Includes up to 2 revisions within 7 days.',
+          'Out-of-scope requests require a separate quote.'
+        ].join('\n');
+      }
+      runDiff();
+    }
+
+    function clearAll() {
+      document.getElementById('oldText').value = '';
+      document.getElementById('newText').value = '';
+      lastOps = [];
+      renderLast();
+    }
+  </script>
+</body>
+</html>
