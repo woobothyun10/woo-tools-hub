@@ -8,6 +8,7 @@ Free, no-login browser utilities that run 100% locally (no server uploads).
 - CSV CleanBench: https://woobothyun10.github.io/woo-tools-hub/tools/csv-clean/ — Local-only CSV/TSV deduplicator, blank-row cleaner, leading-zero keeper & UTF-8 BOM exporter (KR/EN)
 - PaySplit: https://woobothyun10.github.io/woo-tools-hub/tools/paysplit/ — Freelancer take-home pay & reverse fee calculator for KR 3.3%, VAT +10%, Gumroad, Stripe & PayPal (KR/EN)
 - JSON2CSV: https://woobothyun10.github.io/woo-tools-hub/tools/json2csv/ — Local-only JSON array/nested object to Excel-ready UTF-8 BOM CSV converter with leading-zero preservation (KR/EN)
+- DiffDesk: https://woobothyun10.github.io/woo-tools-hub/tools/diffdesk/ — Local-only line-by-line text, contract & code diff checker with copy/download (KR/EN)
 
 ## Offline Paid Packs (Gumroad)
 - Store: https://woobothyun.gumroad.com/
