@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>UTMDesk — 무료 UTM 링크 생성기 & 추적 파라미터 정리기 | Woo Tools</title>
+  <meta name="description" content="로그인·서버 전송 없이 브라우저에서 마케터·셀러용 UTM 링크를 즉시 생성하고, 여러 캠페인 링크를 한 번에 만들어 CSV로 저장합니다." />
+  <style>
+    :root { --bg:#f8fafc; --fg:#0f172a; --mut:#475569; --card:#fff; --bd:#e2e8f0; --acc:#0f172a; --ok:#0f766e; --err:#b91c1c; --soft:#f1f5f9; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",sans-serif; background:var(--bg); color:var(--fg); line-height:1.5; }
+    .wrap { max-width:960px; margin:0 auto; padding:28px 18px 64px; }
+    header { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:20px; }
+    .crumb { font-size:13px; color:var(--mut); margin-bottom:6px; }
+    .crumb a { color:#334155; text-decoration:none; }
+    h1 { font-size:26px; letter-spacing:-0.02em; margin:0 0 6px; }
+    .sub { font-size:14px; color:var(--mut); margin:0; }
+    .lang { display:flex; gap:6px; }
+    .lang button { background:#fff; border:1px solid var(--bd); padding:6px 11px; border-radius:8px; cursor:pointer; font-size:13px; color:var(--fg); }
+    .lang button.on { background:var(--acc); color:#fff; border-color:var(--acc); }
+    .tabs { display:flex; gap:8px; margin-bottom:14px; }
+    .tab { background:#fff; border:1px solid var(--bd); padding:8px 14px; border-radius:10px; cursor:pointer; font-size:14px; font-weight:600; color:var(--mut); }
+    .tab.on { background:var(--acc); color:#fff; border-color:var(--acc); }
+    .card { background:var(--card); border:1px solid var(--bd); border-radius:14px; padding:18px; margin-bottom:16px; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .full { grid-column:1 / -1; }
+    label { display:block; font-size:13px; font-weight:600; margin-bottom:5px; }
+    .hint { font-size:12px; color:#64748b; font-weight:400; margin-left:4px; }
+    input[type="text"], textarea { width:100%; border:1px solid var(--bd); border-radius:10px; padding:10px 12px; font-size:14px; color:var(--fg); background:#fff; font-family:inherit; }
+    textarea { min-height:110px; resize:vertical; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; }
+    input:focus, textarea:focus { outline:2px solid #cbd5e1; border-color:#94a3b8; }
+    .presets { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+    .chip { background:var(--soft); border:1px solid var(--bd); padding:4px 9px; border-radius:999px; font-size:12px; cursor:pointer; color:#334155; }
+    .chip:hover { background:#e2e8f0; }
+    .opts { display:flex; flex-wrap:wrap; gap:14px; margin-top:12px; font-size:13px; color:var(--mut); }
+    .opts label { display:inline-flex; align-items:center; gap:6px; margin:0; font-weight:500; cursor:pointer; }
+    .btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .btn { background:var(--acc); color:#fff; border:none; padding:10px 14px; border-radius:10px; font-size:14px; font-weight:600; cursor:pointer; }
+    .btn.sec { background:#fff; color:var(--fg); border:1px solid var(--bd); }
+    .out { background:var(--soft); border:1px solid var(--bd); border-radius:10px; padding:12px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; word-break:break-all; min-height:46px; }
+    .status { font-size:13px; margin-top:8px; min-height:20px; }
+    .status.ok { color:var(--ok); font-weight:600; }
+    .status.err { color:var(--err); font-weight:600; }
+    table { width:100%; border-collapse:collapse; font-size:13px; margin-top:12px; }
+    th, td { border:1px solid var(--bd); padding:8px 10px; text-align:left; vertical-align:top; word-break:break-all; }
+    th { background:var(--soft); font-weight:600; }
+    .empty { font-size:13px; color:#64748b; padding:14px 0; text-align:center; }
+    .note { background:#fff; border:1px solid var(--bd); border-radius:14px; padding:16px 18px; font-size:13px; color:var(--mut); margin-top:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .note a { color:var(--fg); font-weight:600; text-decoration:none; border:1px solid var(--bd); padding:7px 11px; border-radius:8px; background:var(--soft); font-size:13px; }
+    .hide { display:none; }
+    @media (max-width:680px) { .grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="crumb"><a href="../../">← Woo Tools</a> · 100% Local · No Server Upload</div>
+        <h1 id="t-title">UTMDesk — UTM 링크 생성기 & 정리기</h1>
+        <p class="sub" id="t-sub">마케팅 캠페인 링크를 표준 UTM 규격으로 만들고, 여러 개를 모아 CSV로 내려받거나 지저분한 추적 파라미터를 제거합니다.</p>
+      </div>
+      <div class="lang">
+        <button id="b-ko" class="on" onclick="setLang('ko')">한국어</button>
+        <button id="b-en" onclick="setLang('en')">English</button>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button id="tab-build" class="tab on" onclick="setTab('build')">UTM 생성기</button>
+      <button id="tab-clean" class="tab" onclick="setTab('clean')">추적 파라미터 제거·분석</button>
+    </div>
+
+    <section id="panel-build">
+      <div class="card">
+        <div class="grid">
+          <div class="full">
+            <label for="base-url"><span id="l-url">기본 URL *</span><span class="hint" id="h-url">https:// 포함 권장</span></label>
+            <input id="base-url" type="text" placeholder="https://example.com/landing" />
+          </div>
+          <div>
+            <label for="u-source"><span id="l-source">utm_source *</span><span class="hint" id="h-source">유입 채널 (threads, naver, instagram)</span></label>
+            <input id="u-source" type="text" placeholder="threads" />
+            <div class="presets">
+              <button type="button" class="chip" onclick="pick('u-source','threads')">threads</button>
+              <button type="button" class="chip" onclick="pick('u-source','instagram')">instagram</button>
+              <button type="button" class="chip" onclick="pick('u-source','naver')">naver</button>
+              <button type="button" class="chip" onclick="pick('u-source','youtube')">youtube</button>
+              <button type="button" class="chip" onclick="pick('u-source','newsletter')">newsletter</button>
+            </div>
+          </div>
+          <div>
+            <label for="u-medium"><span id="l-medium">utm_medium *</span><span class="hint" id="h-medium">매체 유형 (social, cpc, email)</span></label>
+            <input id="u-medium" type="text" placeholder="social" />
+            <div class="presets">
+              <button type="button" class="chip" onclick="pick('u-medium','social')">social</button>
+              <button type="button" class="chip" onclick="pick('u-medium','cpc')">cpc</button>
+              <button type="button" class="chip" onclick="pick('u-medium','email')">email</button>
+              <button type="button" class="chip" onclick="pick('u-medium','bio')">bio</button>
+              <button type="button" class="chip" onclick="pick('u-medium','referral')">referral</button>
+            </div>
+          </div>
+          <div>
+            <label for="u-campaign"><span id="l-campaign">utm_campaign *</span><span class="hint" id="h-campaign">캠페인명 (winter_sale_2026)</span></label>
+            <input id="u-campaign" type="text" placeholder="winter_sale_2026" />
+          </div>
+          <div>
+            <label for="u-term"><span id="l-term">utm_term</span><span class="hint" id="h-term">선택 · 검색 키워드</span></label>
+            <input id="u-term" type="text" placeholder="csv_cleaner" />
+          </div>
+          <div class="full">
+            <label for="u-content"><span id="l-content">utm_content</span><span class="hint" id="h-content">선택 · 소재/버튼 구분 (bio_link, banner_a)</span></label>
+            <input id="u-content" type="text" placeholder="post_01" />
+          </div>
+        </div>
+
+        <div class="opts">
+          <label><input type="checkbox" id="opt-lower" checked onchange="buildUrl()" /> <span id="l-lower">소문자로 통일</span></label>
+          <label><input type="checkbox" id="opt-under" checked onchange="buildUrl()" /> <span id="l-under">공백을 밑줄(_)로 변환</span></label>
+        </div>
+
+        <div class="btns">
+          <button type="button" class="btn sec" onclick="loadSample()" id="btn-sample">샘플 불러오기</button>
+          <button type="button" class="btn" onclick="addToBatch()" id="btn-add">목록에 추가</button>
+          <button type="button" class="btn sec" onclick="copyOut()" id="btn-copy">링크 복사</button>
+          <button type="button" class="btn sec" onclick="clearForm()" id="btn-clear">초기화</button>
+        </div>
+
+        <div style="margin-top:14px;">
+          <label id="l-result">생성된 UTM 링크</label>
+          <div class="out" id="out-url">-</div>
+          <div class="status" id="st-build"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <strong id="l-batch">캠페인 목록 (<span id="batch-cnt">0</span>개)</strong>
+          <div class="btns" style="margin:0;">
+            <button type="button" class="btn sec" onclick="copyBatch()" id="btn-copy-all">전체 링크 복사</button>
+            <button type="button" class="btn" onclick="downloadCsv()" id="btn-csv">CSV 저장 (Excel 호환)</button>
+            <button type="button" class="btn sec" onclick="clearBatch()" id="btn-clear-batch">목록 비우기</button>
+          </div>
+        </div>
+        <div id="batch-wrap">
+          <div class="empty" id="batch-empty">아직 추가된 링크가 없습니다. 위에서 값을 입력하거나 샘플을 불러와 '목록에 추가'를 눌러보세요.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-clean" class="hide">
+      <div class="card">
+        <label for="dirty-url" id="l-dirty">추적 파라미터가 붙은 URL 붙여넣기</label>
+        <textarea id="dirty-url" placeholder="https://example.com/product?id=00104&utm_source=threads&utm_medium=social&fbclid=IwAR123&gclid=abc"></textarea>
+        <div class="btns">
+          <button type="button" class="btn sec" onclick="loadDirtySample()" id="btn-dirty-sample">샘플 URL</button>
+          <button type="button" class="btn" onclick="cleanUrl()" id="btn-clean">추적값 제거·분석</button>
+          <button type="button" class="btn sec" onclick="copyClean()" id="btn-copy-clean">정리된 URL 복사</button>
+        </div>
+        <div style="margin-top:14px;">
+          <label id="l-clean-out">정리된 URL (utm_*, fbclid, gclid, igshid 등 제거)</label>
+          <div class="out" id="out-clean">-</div>
+          <div class="status" id="st-clean"></div>
+        </div>
+        <div id="param-table"></div>
+      </div>
+    </section>
+
+    <div class="note">
+      <span id="t-note">입력한 URL과 캠페인 정보는 기기 밖으로 전송되지 않습니다. 엑셀에서 더 체계적으로 정리하거나 마진까지 같이 보고 싶다면 아래 도구를 확인해 보세요.</span>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a href="../margindesk/">MarginDesk Lite</a>
+        <a href="../csv-clean/">CSV CleanBench</a>
+        <a href="https://woobothyun.gumroad.com/l/csv-desk-kit" target="_blank" rel="noopener">CSV Desk Kit ($5)</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TRACK_KEYS = new Set([
+      'fbclid','gclid','gbraid','wbraid','dclid','msclkid','ttclid','twclid',
+      'igshid','igsh','mc_cid','mc_eid','ref_src','mkt_tok','vero_id','_hsenc','_hsmi',
+      'yclid','n_media','n_query','n_rank','n_ad_group','n_ad','n_keyword_id','n_keyword','n_campaign_type','n_contract','n_ad_group_type'
+    ]);
+    let lang = 'ko';
+    let batch = [];
+    let lastClean = '';
+
+    const T = {
+      ko: {
+        title: 'UTMDesk — UTM 링크 생성기 & 정리기',
+        sub: '마케팅 캠페인 링크를 표준 UTM 규격으로 만들고, 여러 개를 모아 CSV로 내려받거나 지저분한 추적 파라미터를 제거합니다.',
+        tabBuild: 'UTM 생성기',
+        tabClean: '추적 파라미터 제거·분석',
+        lUrl: '기본 URL *', hUrl: 'https:// 포함 권장',
+        lSource: 'utm_source *', hSource: '유입 채널 (threads, naver, instagram)',
+        lMedium: 'utm_medium *', hMedium: '매체 유형 (social, cpc, email)',
+        lCampaign: 'utm_campaign *', hCampaign: '캠페인명 (winter_sale_2026)',
+        lTerm: 'utm_term', hTerm: '선택 · 검색 키워드',
+        lContent: 'utm_content', hContent: '선택 · 소재/버튼 구분 (bio_link, banner_a)',
+        lLower: '소문자로 통일', lUnder: '공백을 밑줄(_)로 변환',
+        btnSample: '샘플 불러오기', btnAdd: '목록에 추가', btnCopy: '링크 복사', btnClear: '초기화',
+        lResult: '생성된 UTM 링크',
+        btnCopyAll: '전체 링크 복사', btnCsv: 'CSV 저장 (Excel 호환)', btnClearBatch: '목록 비우기',
+        empty: "아직 추가된 링크가 없습니다. 위에서 값을 입력하거나 샘플을 불러와 '목록에 추가'를 눌러보세요.",
+        lDirty: '추적 파라미터가 붙은 URL 붙여넣기',
+        btnDirtySample: '샘플 URL', btnClean: '추적값 제거·분석', btnCopyClean: '정리된 URL 복사',
+        lCleanOut: '정리된 URL (utm_*, fbclid, gclid, igshid 등 제거)',
+        note: '입력한 URL과 캠페인 정보는 기기 밖으로 전송되지 않습니다. 엑셀에서 더 체계적으로 정리하거나 마진까지 같이 보고 싶다면 아래 도구를 확인해 보세요.',
+        needUrl: '기본 URL을 입력해 주세요.',
+        badUrl: '올바른 URL 형식이 아닙니다.',
+        copied: '복사했습니다!',
+        added: '목록에 추가했습니다.',
+        removed: '추적 파라미터 {n}개를 제거했습니다.',
+        noTrack: '제거할 추적 파라미터가 없습니다.',
+        colKeep: '유지', colDrop: '제거됨',
+        thUrl: '최종 링크', thMeta: 'source / medium / campaign', thDel: '삭제'
+      },
+      en: {
+        title: 'UTMDesk — Free UTM Link Builder & Cleaner',
+        sub: 'Build standard UTM campaign links, export batches to Excel-ready CSV, or strip tracking parameters locally in your browser.',
+        tabBuild: 'UTM Builder',
+        tabClean: 'Strip & Inspect URL',
+        lUrl: 'Base URL *', hUrl: 'Include https://',
+        lSource: 'utm_source *', hSource: 'Channel (threads, google, newsletter)',
+        lMedium: 'utm_medium *', hMedium: 'Medium (social, cpc, email)',
+        lCampaign: 'utm_campaign *', hCampaign: 'Campaign name (winter_sale_2026)',
+        lTerm: 'utm_term', hTerm: 'Optional · keyword',
+        lContent: 'utm_content', hContent: 'Optional · creative / placement',
+        lLower: 'Force lowercase', lUnder: 'Replace spaces with underscores (_)',
+        btnSample: 'Load Sample', btnAdd: 'Add to Batch', btnCopy: 'Copy Link', btnClear: 'Reset',
+        lResult: 'Generated UTM URL',
+        btnCopyAll: 'Copy All Links', btnCsv: 'Export CSV (UTF-8 BOM)', btnClearBatch: 'Clear Batch',
+        empty: 'No links yet. Fill in the fields above or load a sample, then click "Add to Batch".',
+        lDirty: 'Paste a URL with tracking parameters',
+        btnDirtySample: 'Sample URL', btnClean: 'Strip & Inspect', btnCopyClean: 'Copy Clean URL',
+        lCleanOut: 'Clean URL (removes utm_*, fbclid, gclid, igshid, etc.)',
+        note: 'Everything runs 100% locally in your browser. Zero tracking, zero uploads.',
+        needUrl: 'Please enter a base URL.',
+        badUrl: 'Invalid URL format.',
+        copied: 'Copied to clipboard!',
+        added: 'Added to batch.',
+        removed: 'Removed {n} tracking parameter(s).',
+        noTrack: 'No tracking parameters found.',
+        colKeep: 'Kept', colDrop: 'Removed',
+        thUrl: 'Final URL', thMeta: 'source / medium / campaign', thDel: 'Remove'
+      }
+    };
+
+    function setLang(l) {
+      lang = l;
+      const x = T[l];
+      document.documentElement.lang = l;
+      document.getElementById('b-ko').classList.toggle('on', l === 'ko');
+      document.getElementById('b-en').classList.toggle('on', l === 'en');
+      const map = {
+        't-title': x.title, 't-sub': x.sub, 'tab-build': x.tabBuild, 'tab-clean': x.tabClean,
+        'l-url': x.lUrl, 'h-url': x.hUrl, 'l-source': x.lSource, 'h-source': x.hSource,
+        'l-medium': x.lMedium, 'h-medium': x.hMedium, 'l-campaign': x.lCampaign, 'h-campaign': x.hCampaign,
+        'l-term': x.lTerm, 'h-term': x.hTerm, 'l-content': x.lContent, 'h-content': x.hContent,
+        'l-lower': x.lLower, 'l-under': x.lUnder, 'btn-sample': x.btnSample, 'btn-add': x.btnAdd,
+        'btn-copy': x.btnCopy, 'btn-clear': x.btnClear, 'l-result': x.lResult,
+        'btn-copy-all': x.btnCopyAll, 'btn-csv': x.btnCsv, 'btn-clear-batch': x.btnClearBatch,
+        'l-dirty': x.lDirty, 'btn-dirty-sample': x.btnDirtySample, 'btn-clean': x.btnClean,
+        'btn-copy-clean': x.btnCopyClean, 'l-clean-out': x.lCleanOut, 't-note': x.note
+      };
+      for (const [id, txt] of Object.entries(map)) document.getElementById(id).textContent = txt;
+      renderBatch();
+    }
+
+    function setTab(t) {
+      document.getElementById('tab-build').classList.toggle('on', t === 'build');
+      document.getElementById('tab-clean').classList.toggle('on', t === 'clean');
+      document.getElementById('panel-build').classList.toggle('hide', t !== 'build');
+      document.getElementById('panel-clean').classList.toggle('hide', t !== 'clean');
+    }
+
+    function normVal(v) {
+      let s = (v || '').trim();
+      if (!s) return '';
+      if (document.getElementById('opt-under').checked) s = s.replace(/\s+/g, '_');
+      if (document.getElementById('opt-lower').checked) s = s.toLowerCase();
+      return s;
+    }
+
+    function normalizeBase(raw) {
+      let s = (raw || '').trim();
+      if (!s) return '';
+      if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
+      return s;
+    }
+
+    function pick(id, val) {
+      document.getElementById(id).value = val;
+      buildUrl();
+    }
+
+    function buildUrl() {
+      const raw = document.getElementById('base-url').value;
+      const out = document.getElementById('out-url');
+      const st = document.getElementById('st-build');
+      st.textContent = ''; st.className = 'status';
+      if (!raw.trim()) { out.textContent = '-'; return ''; }
+      let u;
+      try { u = new URL(normalizeBase(raw)); }
+      catch { out.textContent = '-'; st.textContent = T[lang].badUrl; st.classList.add('err'); return ''; }
+
+      const fields = [
+        ['utm_source', normVal(document.getElementById('u-source').value)],
+        ['utm_medium', normVal(document.getElementById('u-medium').value)],
+        ['utm_campaign', normVal(document.getElementById('u-campaign').value)],
+        ['utm_term', normVal(document.getElementById('u-term').value)],
+        ['utm_content', normVal(document.getElementById('u-content').value)]
+      ];
+      for (const [k, v] of fields) {
+        if (v) u.searchParams.set(k, v);
+        else u.searchParams.delete(k);
+      }
+      const res = u.toString();
+      out.textContent = res;
+      return res;
+    }
+
+    function loadSample() {
+      document.getElementById('base-url').value = 'https://woobothyun10.github.io/woo-tools-hub/tools/textclean/';
+      document.getElementById('u-source').value = 'threads';
+      document.getElementById('u-medium').value = 'social';
+      document.getElementById('u-campaign').value = 'Year End Tool Launch';
+      document.getElementById('u-term').value = '';
+      document.getElementById('u-content').value = 'reply_link_01';
+      buildUrl();
+    }
+
+    function addToBatch() {
+      const url = buildUrl();
+      const st = document.getElementById('st-build');
+      if (!url) {
+        if (!document.getElementById('base-url').value.trim()) {
+          st.textContent = T[lang].needUrl; st.className = 'status err';
+        }
+        return;
+      }
+      batch.push({
+        base: document.getElementById('base-url').value.trim(),
+        source: normVal(document.getElementById('u-source').value),
+        medium: normVal(document.getElementById('u-medium').value),
+        campaign: normVal(document.getElementById('u-campaign').value),
+        term: normVal(document.getElementById('u-term').value),
+        content: normVal(document.getElementById('u-content').value),
+        url
+      });
+      renderBatch();
+      st.textContent = T[lang].added; st.className = 'status ok';
+    }
+
+    function removeRow(i) {
+      batch.splice(i, 1);
+      renderBatch();
+    }
+
+    function clearBatch() {
+      batch = [];
+      renderBatch();
+    }
+
+    function clearForm() {
+      ['base-url','u-source','u-medium','u-campaign','u-term','u-content'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('out-url').textContent = '-';
+      document.getElementById('st-build').textContent = '';
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function renderBatch() {
+      document.getElementById('batch-cnt').textContent = batch.length;
+      const wrap = document.getElementById('batch-wrap');
+      if (!batch.length) {
+        wrap.innerHTML = `<div class="empty">${esc(T[lang].empty)}</div>`;
+        return;
+      }
+      let html = `<table><thead><tr><th>#</th><th>${esc(T[lang].thMeta)}</th><th>${esc(T[lang].thUrl)}</th><th>${esc(T[lang].thDel)}</th></tr></thead><tbody>`;
+      batch.forEach((r, i) => {
+        const meta = [r.source, r.medium, r.campaign].filter(Boolean).join(' / ') || '-';
+        html += `<tr><td>${i+1}</td><td>${esc(meta)}</td><td>${esc(r.url)}</td><td><button type="button" class="chip" onclick="removeRow(${i})">×</button></td></tr>`;
+      });
+      html += `</tbody></table>`;
+      wrap.innerHTML = html;
+    }
+
+    async function copyText(txt, stId) {
+      if (!txt || txt === '-') return;
+      try {
+        await navigator.clipboard.writeText(txt);
+        const st = document.getElementById(stId);
+        st.textContent = T[lang].copied; st.className = 'status ok';
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+        const st = document.getElementById(stId);
+        st.textContent = T[lang].copied; st.className = 'status ok';
+      }
+    }
+
+    function copyOut() { copyText(buildUrl(), 'st-build'); }
+    function copyBatch() { if (batch.length) copyText(batch.map(r => r.url).join('\n'), 'st-build'); }
+
+    function csvCell(v) {
+      const s = String(v ?? '');
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+
+    function downloadCsv() {
+      if (!batch.length) return;
+      const header = ['base_url','utm_source','utm_medium','utm_campaign','utm_term','utm_content','final_url'];
+      const rows = batch.map(r => [r.base, r.source, r.medium, r.campaign, r.term, r.content, r.url].map(csvCell).join(','));
+      const csv = '\uFEFF' + [header.join(','), ...rows].join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'utmdesk-links.csv';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function isTrackParam(k) {
+      const lk = k.toLowerCase();
+      return lk.startsWith('utm_') || TRACK_KEYS.has(lk);
+    }
+
+    function loadDirtySample() {
+      document.getElementById('dirty-url').value = 'https://shop.example.com/item?id=00104&color=navy&utm_source=threads&utm_medium=social&utm_campaign=winter&fbclid=IwAR3x9f8&gclid=Cj0KCQ';
+      cleanUrl();
+    }
+
+    function cleanUrl() {
+      const raw = document.getElementById('dirty-url').value.trim();
+      const out = document.getElementById('out-clean');
+      const st = document.getElementById('st-clean');
+      const tbl = document.getElementById('param-table');
+      if (!raw) { out.textContent = '-'; st.textContent = T[lang].needUrl; st.className = 'status err'; tbl.innerHTML = ''; return; }
+      let u;
+      try { u = new URL(normalizeBase(raw)); }
+      catch { out.textContent = '-'; st.textContent = T[lang].badUrl; st.className = 'status err'; tbl.innerHTML = ''; return; }
+
+      const items = [];
+      const toDrop = [];
+      for (const [k, v] of u.searchParams.entries()) {
+        const drop = isTrackParam(k);
+        items.push({ k, v, drop });
+        if (drop) toDrop.push(k);
+      }
+      new Set(toDrop).forEach(k => u.searchParams.delete(k));
+      lastClean = u.toString();
+      out.textContent = lastClean;
+      st.textContent = toDrop.length ? T[lang].removed.replace('{n}', toDrop.length) : T[lang].noTrack;
+      st.className = 'status ok';
+
+      if (!items.length) { tbl.innerHTML = ''; return; }
+      let html = `<table><thead><tr><th>Key</th><th>Value</th><th>Status</th></tr></thead><tbody>`;
+      items.forEach(it => {
+        const badge = it.drop ? `<span style="color:var(--err);font-weight:600;">${esc(T[lang].colDrop)}</span>` : `<span style="color:var(--ok);font-weight:600;">${esc(T[lang].colKeep)}</span>`;
+        html += `<tr><td>${esc(it.k)}</td><td>${esc(it.v)}</td><td>${badge}</td></tr>`;
+      });
+      html += `</tbody></table>`;
+      tbl.innerHTML = html;
+    }
+
+    function copyClean() { copyText(lastClean, 'st-clean'); }
+
+    ['base-url','u-source','u-medium','u-campaign','u-term','u-content'].forEach(id => {
+      document.getElementById(id).addEventListener('input', buildUrl);
+    });
+  </script>
+</body>
+</html>
