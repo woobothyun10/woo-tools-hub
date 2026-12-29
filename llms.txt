@@ -12,6 +12,7 @@ Free, no-login browser utilities that run 100% locally (no server uploads).
 - CSV2JSON: https://woobothyun10.github.io/woo-tools-hub/tools/csv2json/ — Local-only CSV/TSV to JSON converter with auto delimiter, leading-zero protection & optional type parsing (KR/EN)
 - TextClean: https://woobothyun10.github.io/woo-tools-hub/tools/textclean/ — Local-only text, line-break, whitespace & duplicate-line cleaner with live char/UTF-8 byte counter (KR/EN)
 - UTMDesk: https://woobothyun10.github.io/woo-tools-hub/tools/utmdesk/ — Local-only UTM campaign link builder, CSV batch exporter & URL tracking parameter stripper (KR/EN)
+- JSONDesk: https://woobothyun10.github.io/woo-tools-hub/tools/jsondesk/ — Local-only JSON formatter, syntax validator, minifier & recursive key sorter (KR/EN)
 
 ## Offline Paid Packs (Gumroad)
 - Store: https://woobothyun.gumroad.com/
