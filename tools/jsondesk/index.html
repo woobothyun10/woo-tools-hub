@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>JSONDesk — 로컬 JSON 포맷터 · 검증기 · 압축기</title>
+  <meta name="description" content="로그인·서버 전송 없이 브라우저에서 JSON을 바로 정렬·검증·압축·키 정렬하는 무료 도구." />
+  <style>
+    :root { --bg:#f8fafc; --fg:#0f172a; --mut:#475569; --card:#fff; --bd:#e2e8f0; --acc:#0f172a; --ok:#047857; --okbg:#ecfdf5; --err:#b91c1c; --errbg:#fef2f2; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",sans-serif; background:var(--bg); color:var(--fg); line-height:1.5; }
+    .wrap { max-width:960px; margin:0 auto; padding:32px 18px 56px; }
+    .top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:20px; }
+    .back { font-size:13px; color:var(--mut); text-decoration:none; }
+    .back:hover { text-decoration:underline; }
+    h1 { font-size:26px; letter-spacing:-0.02em; margin:6px 0 4px; }
+    .sub { font-size:14px; color:var(--mut); margin:0; }
+    .lang { display:flex; gap:6px; }
+    .lang button { background:#fff; border:1px solid var(--bd); padding:6px 11px; border-radius:8px; cursor:pointer; font-size:13px; color:var(--fg); }
+    .lang button.on { background:var(--acc); color:#fff; border-color:var(--acc); }
+    .panel { background:var(--card); border:1px solid var(--bd); border-radius:14px; padding:18px; margin-bottom:14px; }
+    .controls { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+    .btn { background:var(--acc); color:#fff; border:1px solid var(--acc); padding:8px 13px; border-radius:9px; font-size:13px; font-weight:600; cursor:pointer; text-decoration:none; display:inline-block; }
+    .btn.sec { background:#fff; color:var(--fg); border:1px solid var(--bd); }
+    .btn:hover { opacity:0.92; }
+    select { padding:7px 10px; border:1px solid var(--bd); border-radius:8px; font-size:13px; background:#fff; color:var(--fg); }
+    label.chk { font-size:13px; color:var(--fg); display:inline-flex; align-items:center; gap:5px; cursor:pointer; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    @media (max-width:740px) { .grid { grid-template-columns:1fr; } }
+    .box-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:13px; font-weight:600; color:var(--mut); }
+    textarea { width:100%; min-height:320px; border:1px solid var(--bd); border-radius:10px; padding:12px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:13px; line-height:1.5; resize:vertical; background:#fcfdff; color:var(--fg); }
+    textarea:focus { outline:2px solid #cbd5e1; border-color:#94a3b8; }
+    .status { font-size:13px; padding:10px 12px; border-radius:9px; margin-bottom:12px; display:none; font-weight:500; }
+    .status.ok { display:block; background:var(--okbg); color:var(--ok); border:1px solid #a7f3d0; }
+    .status.err { display:block; background:var(--errbg); color:var(--err); border:1px solid #fecaca; }
+    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-top:12px; }
+    .stat { border:1px solid var(--bd); border-radius:10px; padding:10px 12px; background:#f8fafc; }
+    .stat .k { font-size:11px; color:#64748b; }
+    .stat .v { font-size:16px; font-weight:700; margin-top:2px; }
+    .links { display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; }
+    .foot { margin-top:24px; font-size:12px; color:#64748b; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+    .foot a { color:#334155; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <a class="back" href="../../" id="t-back">← Woo Tools 허브로 돌아가기</a>
+        <h1 id="t-title">JSONDesk</h1>
+        <p class="sub" id="t-sub">로그인·서버 전송 없이 브라우저에서 JSON을 정렬·검증·압축·키 정렬하는 무료 도구</p>
+      </div>
+      <div class="lang">
+        <button id="b-ko" class="on" onclick="setLang('ko')">한국어</button>
+        <button id="b-en" onclick="setLang('en')">English</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="controls">
+        <button class="btn" onclick="runFormat()" id="btn-fmt">정렬·검증</button>
+        <button class="btn sec" onclick="runMinify()" id="btn-min">한 줄 압축</button>
+        <select id="indent" title="Indent">
+          <option value="2" id="opt-2">2칸 들여쓰기</option>
+          <option value="4" id="opt-4">4칸 들여쓰기</option>
+          <option value="tab" id="opt-tab">탭(Tab)</option>
+        </select>
+        <label class="chk">
+          <input type="checkbox" id="sort-keys" />
+          <span id="lbl-sort">키 알파벳순 정렬</span>
+        </label>
+        <button class="btn sec" onclick="loadSample()" id="btn-sample">샘플 불러오기</button>
+        <button class="btn sec" onclick="clearAll()" id="btn-clear">초기화</button>
+      </div>
+
+      <div id="status" class="status"></div>
+
+      <div class="grid">
+        <div>
+          <div class="box-head">
+            <span id="lbl-in">원본 JSON 입력</span>
+            <span id="in-len">0 B</span>
+          </div>
+          <textarea id="input" spellcheck="false" placeholder='{"hello": "world"}'></textarea>
+        </div>
+        <div>
+          <div class="box-head">
+            <span id="lbl-out">결과 JSON</span>
+            <span style="display:flex;gap:6px;">
+              <button class="btn sec" style="padding:4px 9px;font-size:12px;" onclick="copyOut()" id="btn-copy">복사</button>
+              <button class="btn sec" style="padding:4px 9px;font-size:12px;" onclick="downloadOut()" id="btn-dl">.json 저장</button>
+            </span>
+          </div>
+          <textarea id="output" readonly spellcheck="false"></textarea>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="k" id="sk-in">원본 크기</div><div class="v" id="sv-in">0 B</div></div>
+        <div class="stat"><div class="k" id="sk-out">결과 크기</div><div class="v" id="sv-out">0 B</div></div>
+        <div class="stat"><div class="k" id="sk-keys">총 키 수</div><div class="v" id="sv-keys">0</div></div>
+        <div class="stat"><div class="k" id="sk-depth">최대 깊이</div><div class="v" id="sv-depth">0</div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div style="font-size:13px;font-weight:600;margin-bottom:4px;" id="rel-title">함께 쓰면 좋은 도구</div>
+      <div class="links">
+        <a class="btn sec" href="../json2csv/" id="rel-1">JSON2CSV (엑셀 변환)</a>
+        <a class="btn sec" href="../csv2json/" id="rel-2">CSV2JSON</a>
+        <a class="btn sec" href="../diffdesk/" id="rel-3">DiffDesk (변경 비교)</a>
+        <a class="btn" href="https://woobothyun.gumroad.com/l/csv-desk-kit" target="_blank" rel="noopener" id="rel-4">CSV Desk Kit ($5)</a>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span id="t-priv">모든 처리는 브라우저 안에서만 실행되며 입력 데이터는 외부로 전송되지 않습니다.</span>
+      <span>© Woo Tools</span>
+    </div>
+  </div>
+
+  <script>
+    let lang = 'ko';
+    const T = {
+      ko: {
+        back: "← Woo Tools 허브로 돌아가기",
+        title: "JSONDesk",
+        sub: "로그인·서버 전송 없이 브라우저에서 JSON을 정렬·검증·압축·키 정렬하는 무료 도구",
+        fmt: "정렬·검증", min: "한 줄 압축",
+        o2: "2칸 들여쓰기", o4: "4칸 들여쓰기", otab: "탭(Tab)",
+        sort: "키 알파벳순 정렬", sample: "샘플 불러오기", clear: "초기화",
+        lin: "원본 JSON 입력", lout: "결과 JSON", copy: "복사", dl: ".json 저장",
+        skin: "원본 크기", skout: "결과 크기", skkeys: "총 키 수", skdepth: "최대 깊이",
+        rtitle: "함께 쓰면 좋은 도구",
+        r1: "JSON2CSV (엑셀 변환)", r2: "CSV2JSON", r3: "DiffDesk (변경 비교)", r4: "CSV Desk Kit ($5)",
+        priv: "모든 처리는 브라우저 안에서만 실행되며 입력 데이터는 외부로 전송되지 않습니다.",
+        okFmt: "유효한 JSON입니다 — 정렬 완료!",
+        okMin: "유효한 JSON입니다 — 한 줄 압축 완료!",
+        empty: "입력란에 JSON을 붙여 넣어 주세요.",
+        errPre: "JSON 문법 오류: ",
+        copied: "결과를 클립보드에 복사했어요.",
+        noOut: "먼저 정렬이나 압축을 실행해 주세요."
+      },
+      en: {
+        back: "← Back to Woo Tools Hub",
+        title: "JSONDesk",
+        sub: "Free, local-only JSON formatter, validator, minifier & key sorter. Zero uploads.",
+        fmt: "Format & Validate", min: "Minify",
+        o2: "2 spaces", o4: "4 spaces", otab: "Tab",
+        sort: "Sort keys A–Z", sample: "Load Sample", clear: "Clear",
+        lin: "Input JSON", lout: "Output JSON", copy: "Copy", dl: "Save .json",
+        skin: "Input size", skout: "Output size", skkeys: "Total keys", skdepth: "Max depth",
+        rtitle: "Related tools",
+        r1: "JSON2CSV (Excel)", r2: "CSV2JSON", r3: "DiffDesk (Compare)", r4: "CSV Desk Kit ($5)",
+        priv: "Everything runs 100% locally in your browser. Nothing leaves your device.",
+        okFmt: "Valid JSON — formatted!",
+        okMin: "Valid JSON — minified!",
+        empty: "Please paste JSON into the input box.",
+        errPre: "JSON syntax error: ",
+        copied: "Copied output to clipboard.",
+        noOut: "Run Format or Minify first."
+      }
+    };
+
+    function setLang(l) {
+      lang = l;
+      const x = T[l];
+      document.documentElement.lang = l;
+      document.getElementById('b-ko').classList.toggle('on', l === 'ko');
+      document.getElementById('b-en').classList.toggle('on', l === 'en');
+      document.getElementById('t-back').textContent = x.back;
+      document.getElementById('t-title').textContent = x.title;
+      document.getElementById('t-sub').textContent = x.sub;
+      document.getElementById('btn-fmt').textContent = x.fmt;
+      document.getElementById('btn-min').textContent = x.min;
+      document.getElementById('opt-2').textContent = x.o2;
+      document.getElementById('opt-4').textContent = x.o4;
+      document.getElementById('opt-tab').textContent = x.otab;
+      document.getElementById('lbl-sort').textContent = x.sort;
+      document.getElementById('btn-sample').textContent = x.sample;
+      document.getElementById('btn-clear').textContent = x.clear;
+      document.getElementById('lbl-in').textContent = x.lin;
+      document.getElementById('lbl-out').textContent = x.lout;
+      document.getElementById('btn-copy').textContent = x.copy;
+      document.getElementById('btn-dl').textContent = x.dl;
+      document.getElementById('sk-in').textContent = x.skin;
+      document.getElementById('sk-out').textContent = x.skout;
+      document.getElementById('sk-keys').textContent = x.skkeys;
+      document.getElementById('sk-depth').textContent = x.skdepth;
+      document.getElementById('rel-title').textContent = x.rtitle;
+      document.getElementById('rel-1').textContent = x.r1;
+      document.getElementById('rel-2').textContent = x.r2;
+      document.getElementById('rel-3').textContent = x.r3;
+      document.getElementById('rel-4').textContent = x.r4;
+      document.getElementById('t-priv').textContent = x.priv;
+    }
+
+    function byteLen(s) {
+      return new TextEncoder().encode(s).length;
+    }
+    function fmtBytes(b) {
+      if (b < 1024) return b + ' B';
+      return (b / 1024).toFixed(2) + ' KB';
+    }
+    function showStatus(cls, msg) {
+      const el = document.getElementById('status');
+      el.className = 'status ' + cls;
+      el.textContent = msg;
+    }
+    function sortDeep(v) {
+      if (Array.isArray(v)) return v.map(sortDeep);
+      if (v && typeof v === 'object') {
+        const out = {};
+        Object.keys(v).sort().forEach(k => { out[k] = sortDeep(v[k]); });
+        return out;
+      }
+      return v;
+    }
+    function inspect(v, d = 0) {
+      if (Array.isArray(v)) {
+        let keys = 0, maxD = d + 1;
+        v.forEach(item => {
+          const r = inspect(item, d + 1);
+          keys += r.keys;
+          if (r.depth > maxD) maxD = r.depth;
+        });
+        return { keys, depth: maxD };
+      }
+      if (v && typeof v === 'object') {
+        const ks = Object.keys(v);
+        let keys = ks.length, maxD = d + 1;
+        ks.forEach(k => {
+          const r = inspect(v[k], d + 1);
+          keys += r.keys;
+          if (r.depth > maxD) maxD = r.depth;
+        });
+        return { keys, depth: maxD };
+      }
+      return { keys: 0, depth: d };
+    }
+
+    function process(minify) {
+      const raw = document.getElementById('input').value.trim();
+      document.getElementById('in-len').textContent = fmtBytes(byteLen(raw));
+      document.getElementById('sv-in').textContent = fmtBytes(byteLen(raw));
+      if (!raw) {
+        showStatus('err', T[lang].empty);
+        return;
+      }
+      try {
+        let parsed = JSON.parse(raw);
+        if (document.getElementById('sort-keys').checked) {
+          parsed = sortDeep(parsed);
+        }
+        const indVal = document.getElementById('indent').value;
+        const space = minify ? 0 : (indVal === 'tab' ? '\t' : Number(indVal));
+        const out = JSON.stringify(parsed, null, space);
+        document.getElementById('output').value = out;
+        const stats = inspect(parsed, 0);
+        document.getElementById('sv-out').textContent = fmtBytes(byteLen(out));
+        document.getElementById('sv-keys').textContent = stats.keys;
+        document.getElementById('sv-depth').textContent = stats.depth;
+        showStatus('ok', minify ? T[lang].okMin : T[lang].okFmt);
+      } catch (e) {
+        document.getElementById('output').value = '';
+        document.getElementById('sv-out').textContent = '0 B';
+        document.getElementById('sv-keys').textContent = '0';
+        document.getElementById('sv-depth').textContent = '0';
+        showStatus('err', T[lang].errPre + e.message);
+      }
+    }
+
+    function runFormat() { process(false); }
+    function runMinify() { process(true); }
+
+    function loadSample() {
+      const sample = '{"z_note":"order synced","orderId":"00104","paid":true,"customer":{"region":"KR","name":"Kim"},"items":[{"sku":"A-10","qty":2},{"sku":"B-04","qty":1}]}';
+      document.getElementById('input').value = sample;
+      document.getElementById('sort-keys').checked = true;
+      runFormat();
+    }
+
+    function clearAll() {
+      document.getElementById('input').value = '';
+      document.getElementById('output').value = '';
+      document.getElementById('in-len').textContent = '0 B';
+      document.getElementById('sv-in').textContent = '0 B';
+      document.getElementById('sv-out').textContent = '0 B';
+      document.getElementById('sv-keys').textContent = '0';
+      document.getElementById('sv-depth').textContent = '0';
+      const el = document.getElementById('status');
+      el.className = 'status';
+      el.textContent = '';
+    }
+
+    function copyOut() {
+      const out = document.getElementById('output').value;
+      if (!out) { showStatus('err', T[lang].noOut); return; }
+      navigator.clipboard.writeText(out).then(() => showStatus('ok', T[lang].copied));
+    }
+
+    function downloadOut() {
+      const out = document.getElementById('output').value;
+      if (!out) { showStatus('err', T[lang].noOut); return; }
+      const blob = new Blob([out], { type: 'application/json;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'formatted.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    document.getElementById('input').addEventListener('input', e => {
+      const b = fmtBytes(byteLen(e.target.value));
+      document.getElementById('in-len').textContent = b;
+      document.getElementById('sv-in').textContent = b;
+    });
+  </script>
+</body>
+</html>
